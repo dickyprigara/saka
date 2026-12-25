@@ -1,18 +1,19 @@
 ---
 name: saka-documents
-description: Make a case study or a PRD (product requirements document) as a finished PDF in the Saka style (navy, clean, sourced). Use when the user asks for a case study, portfolio piece, project write-up, PRD, product spec or feature requirements, or anything "in Saka style", in English or Indonesian.
+description: Make a case study, a PRD (product requirements document) or a slide deck as a finished PDF in the Saka style (navy, clean, sourced). Use when the user asks for a case study, portfolio piece, project write-up, PRD, product spec, feature requirements, slides or a presentation in this style, or anything "in Saka style", in English or Indonesian.
 ---
 
 # Saka documents
 
-Saka documents help a busy reader see the point, check the facts and know what happens next. The output is an A4 PDF.
+Saka documents help a busy reader see the point, check the facts and know what happens next. The output is a PDF: A4 for documents, 16:9 for slides.
 
 | Type | Use it for | Template | Guide | Page limit |
 |---|---|---|---|---|
 | Case study | Showing past or current work | `templates/case-study.html` | `references/case-study.md` | 4 |
 | PRD | Agreeing what to build and why | `templates/prd.html` | `references/prd.md` | 6 |
+| Slides | Presenting a problem and getting a decision | `templates/slides.html` | `references/slides.md` | 12 |
 
-Read only the guide for the type you make. If the request fits neither (one-pager, report), say that it has no template yet. Offer to make it with `assets/saka.css` and the rules below, and don't pretend a template exists.
+Read only the guide for the type you make. If the request fits none of them (one-pager, report), say that it has no template yet. Offer to make it with `assets/saka.css` and the rules below, and don't pretend a template exists.
 
 ## Steps
 
@@ -40,7 +41,7 @@ Read only the guide for the type you make. If the request fits neither (one-page
 - One orange item per chart: the value to notice. Everything else is navy or grey.
 - Green, amber and red are for status only, always with a word.
 - Bold and size give emphasis. No italics, emoji, gradients or shadows.
-- Tables: text left, numbers right. Never go below 9pt.
+- Tables: text left, numbers right. Never go below 9pt, or 24px on slides.
 - Stay inside the page limit. Cut words before you shrink type.
 
 ## Writing
@@ -54,4 +55,5 @@ Read only the guide for the type you make. If the request fits neither (one-page
 - `profile.md`: the author's details. Remove them before sharing this skill with others.
 - `scripts/chart.py`: draws bar, horizontal bar and line charts, and refuses data it can't draw honestly.
 - `assets/saka.css`: colours, type and components. It follows the Saka design system; if Saka changes, update this file too.
+- `assets/saka-slides.css`: slide sizes and layouts, added on top of `saka.css`.
 - `assets/fonts/`: Plus Jakarta Sans and its licence (SIL Open Font License 1.1). Keep them together.
