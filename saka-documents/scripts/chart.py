@@ -13,7 +13,7 @@ Spec
   categories, series   bar and line: ["Jul", ...], [{"name": "Price", "values": [...]}]
   focus     label, category or series name to show in orange (optional, one only)
 Optional: prefix, suffix ("%"), unit (word added to the focus value), decimals (0-3), note,
-  lang ("en" | "id"), size ("full" | "half"), show_title (false if the heading above already says it),
+  lang ("en" | "id"), size ("full" | "half" | "slide"), show_title (false if the heading above already says it),
   zero (line only; false lets the axis start above zero, and the note then says so)
 """
 import argparse, json, math, re, sys
@@ -23,6 +23,7 @@ INK, MUTED, GRID, AXIS = "#14202e", "#4a5768", "#e6eaf0", "#667386"
 NAVY, ORANGE, GREY, TEAL = "#1b3a6b", "#c2600a", "#667386", "#2a8c82"
 FONT = "'Plus Jakarta Sans',Arial,sans-serif"
 S = 9.5  # type size in points
+WIDTHS = {"full": 493, "half": 236, "slide": 340}  # slide: scaled up to about 1000px, so type stays above 24px
 WORDS = {"en": {"source": "Source", "zero": "The axis doesn’t start at zero."}, "id": {"source": "Sumber", "zero": "Sumbu tidak dimulai dari nol."}}
 
 class ChartError(ValueError): pass
@@ -41,7 +42,7 @@ def check(c):
     src = c.get("source")
     need(src and (isinstance(src, str) or all(isinstance(s, dict) and s.get("text") for s in src)), 'no source: name it, or write "Example data"')
     need(c.get("lang", "en") in WORDS, "lang must be en or id")
-    need(c.get("size", "full") in ("full", "half"), "size must be full or half")
+    need(c.get("size", "full") in WIDTHS, f"size must be one of: {', '.join(WIDTHS)}")
     need(c.get("decimals", 0) in (0, 1, 2, 3), "decimals must be 0 to 3")
     if kind == "hbar":
         items = c.get("items") or []
@@ -155,7 +156,7 @@ def line(c, W):
     return base + 22, out
 
 def svg(c):
-    check(c); W = 493 if c.get("size", "full") == "full" else 236
+    check(c); W = WIDTHS[c.get("size", "full")]
     H, parts = {"hbar": hbar, "bar": bar, "line": line}[c["type"]](c, W)
     spec = escape(json.dumps(c, ensure_ascii=False, sort_keys=True), quote=True)
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H:.0f}" role="img" aria-label="{escape(c["title"], quote=True)}" data-saka-spec="{spec}">' + "".join(parts) + "</svg>"

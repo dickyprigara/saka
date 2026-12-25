@@ -10,13 +10,16 @@ import chart
 
 SKILL = Path(__file__).resolve().parent.parent
 REQUIRED = {"case-study": ["facts", "summary", "problem", "decisions", "solution", "results", "learned", "next", "sources"],
-            "prd": ["facts", "summary", "problem", "users", "goals", "flow", "requirements", "metrics", "risks", "rollout", "questions"]}
-LIMIT = {"case-study": 4, "prd": 6}
+            "prd": ["facts", "summary", "problem", "users", "goals", "flow", "requirements", "metrics", "risks", "rollout", "questions"],
+            "slides": ["summary", "decision"]}
+LIMIT = {"case-study": 4, "prd": 6, "slides": 12}
+LAYOUT = []  # problems Chromium measured on the slides
 
-def inline(html):
+def inline(html, slides=False):
     font = base64.b64encode((SKILL / "assets/fonts/PlusJakartaSans-Variable.woff2").read_bytes()).decode()
     css = ('@font-face{font-family:"Plus Jakarta Sans";font-weight:200 800;src:url(data:font/woff2;base64,%s) format("woff2")}\n' % font
-           + (SKILL / "assets/saka.css").read_text())
+           + (SKILL / "assets/saka.css").read_text()
+           + ((SKILL / "assets/saka-slides.css").read_text() if slides else ""))
     out, n = re.subn(r'<link[^>]*href="saka\.css"[^>]*>', lambda m: "<style>" + css + "</style>", html)
     if not n: sys.exit('Error: keep <link rel="stylesheet" href="saka.css"> in the document head.')
     return out
@@ -37,6 +40,25 @@ def draw_charts(raw):
     if re.search(r'class="(bars|track|fill)\b', body): bad.append("chart: bars drawn by hand; use a data-chart block")
     return re.sub(r'<script type="application/json" data-chart>(.*?)</script>', one, body, flags=re.S), bad
 
+MEASURE = """() => [...document.querySelectorAll('.slide')].flatMap((s, i) => {
+  const out = [], box = s.getBoundingClientRect(), n = i + 1;
+  for (const e of s.querySelectorAll('*')) {
+    if (e.closest('.notes') || e.closest('defs')) continue;
+    const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
+    const name = (e.textContent || e.tagName).trim().slice(0, 40);
+    if (r.right > box.right - 40 || r.bottom > box.bottom - 30 || r.left < box.left || r.top < box.top) { out.push(`slide ${n}: "${name}" runs off the slide`); break; }
+  }
+  const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); let t;
+  while ((t = w.nextNode())) {
+    const e = t.parentElement; if (!t.data.trim() || e.closest('.notes')) continue;
+    const svg = e.closest('svg'), k = svg ? svg.getBoundingClientRect().width / svg.viewBox.baseVal.width : 1;
+    const px = parseFloat(getComputedStyle(e).fontSize) * k;
+    if (px < 23.5) { out.push(`slide ${n}: "${t.data.trim().slice(0, 30)}" is ${Math.round(px)}px, below 24px`); break; }
+  }
+  const b = s.querySelector('.body'); if (b && b.scrollHeight > b.clientHeight + 2) out.push(`slide ${n}: the content is taller than the slide`);
+  return out;
+})"""
+
 def to_pdf(html, pdf):
     try:
         from playwright.sync_api import sync_playwright
@@ -46,7 +68,8 @@ def to_pdf(html, pdf):
                 try: browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch(); break
                 except Exception: continue
             if browser is None: raise RuntimeError("no Chromium found")
-            page = browser.new_page(); page.set_content(html); page.evaluate("document.fonts.ready")
+            page = browser.new_page(); page.set_viewport_size({"width": 1920, "height": 1080}); page.set_content(html); page.evaluate("document.fonts.ready")
+            LAYOUT.extend(page.evaluate(MEASURE))
             page.pdf(path=str(pdf), prefer_css_page_size=True, print_background=True, tagged=True); browser.close()
         return "Chromium"
     except Exception as e:
@@ -78,6 +101,19 @@ def check_prd(body, warn):
         warn.append(f'requirement uses a word nobody can test: "{m.group(0)}"')
     return bad
 
+def check_slides(body, warn):
+    bad = []; slides = re.findall(r'<section class="slide[^>]*>.*?</section>', body, re.S)
+    for i, s in enumerate(slides, 1):
+        s = re.sub(r'<aside class="notes">.*?</aside>', "", s, flags=re.S)
+        t = re.search(r"<h[12]>(.*?)</h[12]>", s, re.S); title = re.sub(r"<[^>]+>", "", t.group(1)) if t else ""
+        if len(title.split()) < 4: bad.append(f"slide {i}: the title must state the point as a sentence")
+        words = len(unescape(re.sub(r"<[^>]+>", " ", s)).split())
+        if words > 90: bad.append(f"slide {i}: {words} words; move detail to the notes")
+        elif words > 65: warn.append(f"slide {i}: {words} words, aim for about 60")
+        if len(re.findall(r"data-saka-spec", s)) > 1: bad.append(f"slide {i}: two charts; use one per slide")
+        if 'class="numbers"' in s and 'class="source"' not in s: bad.append(f"slide {i}: big numbers without a source")
+    return bad
+
 def check(raw, pdf, max_pages):
     bad, warn = [], []
     body = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
@@ -97,6 +133,8 @@ def check(raw, pdf, max_pages):
         rows = len(re.findall(r"<tr>\s*<td", res.group(0))); st = len(re.findall(r'class="status', res.group(0)))
         if rows != st: bad.append(f"{name}: {rows} row(s) but {st} status label(s)")
     bad += check_prd(body, warn) if kind and kind.group(1) == "prd" else []
+    slides = bool(kind) and kind.group(1) == "slides"
+    bad += check_slides(body, warn) if slides else []
     # paragraphs with a money amount or percentage but no link or source line in the same section
     for sec in re.findall(r"<section.*?</section>", body, re.S):
         t = unescape(re.sub(r"<[^>]+>", " ", sec))
@@ -112,7 +150,7 @@ def check(raw, pdf, max_pages):
         if "Jakarta" not in fonts: bad.append("Plus Jakarta Sans is not in the PDF")
         for i in range(1, n + 1):
             words = len(subprocess.run(["pdftotext", "-f", str(i), "-l", str(i), str(pdf), "-"], capture_output=True, text=True).stdout.split())
-            if words < 60: warn.append(f"page {i} is nearly empty ({words} words)")
+            if words < 60 and not slides: warn.append(f"page {i} is nearly empty ({words} words)")
     else: warn.append("poppler not found: pages and fonts not checked")
     return bad, warn
 
@@ -120,16 +158,20 @@ def main():
     a = argparse.ArgumentParser(); a.add_argument("html"); a.add_argument("--out", required=True); a.add_argument("--max-pages", type=int)
     a = a.parse_args(); raw = Path(a.html).read_text(encoding="utf-8"); pdf = Path(a.out)
     page, chart_bad = draw_charts(raw)
-    print("Engine:", to_pdf(inline(page), pdf))
+    kind = re.search(r'data-type="([^"]+)"', raw); slides = bool(kind) and kind.group(1) == "slides"
+    print("Engine:", engine := to_pdf(inline(page, slides), pdf))
+    if slides:
+        notes = [unescape(re.sub(r"<[^>]+>", "", n)).strip() for n in re.findall(r'<aside class="notes">(.*?)</aside>', page, re.S)]
+        out = pdf.with_name(pdf.stem + "-notes.txt"); out.write_text("\n\n".join(f"Slide {i}\n{n}" for i, n in enumerate(notes, 1)) + "\n", encoding="utf-8"); print("Notes:", out)
     if shutil.which("pdftoppm"):
         for old in pdf.parent.glob(pdf.stem + "-page-*.png"): old.unlink()
-        subprocess.run(["pdftoppm", "-r", "80", "-png", str(pdf), str(pdf.with_suffix("")) + "-page"], check=True)
+        subprocess.run(["pdftoppm", "-r", "48" if slides else "80", "-png", str(pdf), str(pdf.with_suffix("")) + "-page"], check=True)
         print("Look at:", *sorted(str(p) for p in pdf.parent.glob(pdf.stem + "-page-*.png")), sep="\n  ")
-    kind = re.search(r'data-type="([^"]+)"', raw)
     bad, warn = check(page, pdf, a.max_pages or LIMIT.get(kind.group(1) if kind else "", 4))
     left = len(re.findall(r"\[\[.*?\]\]", raw))
     if left and not any("placeholder" in b for b in bad): bad.append(f"{left} placeholder(s) not filled")
-    bad = chart_bad + bad
+    bad = chart_bad + (LAYOUT if slides else []) + bad
+    if slides and engine != "Chromium": warn.append("text size and overflow were not measured; look at every slide")
     for w in warn: print("Check by eye:", w)
     for b in bad: print("FAILED:", b)
     print("Result:", "FAILED" if bad else "passed"); sys.exit(1 if bad else 0)
