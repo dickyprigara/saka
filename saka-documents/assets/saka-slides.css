@@ -1,0 +1,28 @@
+/* Saka slides: 1920 x 1080. Loaded after saka.css when data-type is "slides". Nothing below 24px. */
+@page{size:1920px 1080px;margin:0;@bottom-right{content:none}}
+body{font-size:32px;line-height:1.45;counter-reset:slide}
+p{margin:0 0 12px}
+.slide{position:relative;margin:0;width:1920px;height:1080px;padding:88px 120px 104px;overflow:hidden;break-after:page;break-inside:avoid;display:flex;flex-direction:column;counter-increment:slide;background:var(--bg)}
+.slide:last-of-type{break-after:auto}
+.slide::after{content:counter(slide);position:absolute;right:120px;bottom:44px;font-size:24px;line-height:32px;color:var(--text2)}
+.slide .label{font-size:28px;line-height:36px;margin:0 0 8px}
+.slide h2{font-size:56px;line-height:66px;margin:0 0 36px;max-width:1500px}
+.slide h3{font-size:32px;line-height:42px;margin:0 0 6px}
+.slide .body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.slide .source{font-size:24px;line-height:32px;margin:20px 0 0;max-width:1560px}
+/* cover */
+.cover{background:var(--accent);color:#fff;justify-content:center}.cover::after{color:#fff}
+.cover h1{font-size:92px;line-height:102px;margin:0 0 28px;max-width:1500px}.cover .kind{color:#fff;font-size:32px;margin:0 0 24px}.cover .lead{color:#fff;font-size:38px;margin:0;max-width:1300px}
+.cover .foot{position:absolute;left:120px;bottom:44px;margin:0;font-size:24px;line-height:32px}
+/* big numbers: three at most */
+.numbers{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:32px}.numbers>div{border:2px solid var(--border);border-radius:12px;padding:36px 40px}
+.numbers b{display:block;font-size:108px;line-height:120px;letter-spacing:-.03em;color:var(--accent)}.numbers .hot b{color:var(--notice)}.numbers p{margin:8px 0 0;text-wrap:balance}
+/* table, steps, notice at slide size */
+.slide table{font-size:30px;line-height:40px;margin:0}.slide th{padding:16px 24px}.slide td{padding:20px 24px;border-bottom-width:2px}
+.slide .status,.slide .prio{font-size:26px;line-height:36px;border-radius:6px;padding:2px 14px}
+.slide .steps{gap:28px;margin:0}.slide .steps p,.slide td{text-wrap:pretty}.slide .steps>div{border-width:2px;border-radius:12px;padding:32px 36px}
+.slide .notice{border-width:2px;border-radius:12px;padding:28px 36px;margin:36px 0 0}
+.slide ul{margin:0;padding-left:36px}.slide li{margin-bottom:14px}
+.slide .chart{margin:0}.slide .chart svg{width:100%;height:auto}
+.slide .body.split{display:grid;grid-template-columns:1.7fr 1fr;gap:72px;align-items:center}
+.notes{display:none}
