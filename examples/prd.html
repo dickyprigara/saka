@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>MarketLens PRD</title><link rel="stylesheet" href="saka.css"></head>
+<body data-type="prd">
+<div class="bar-top"></div>
+<p class="kind">Product requirements: MarketLens, pilot version</p>
+<h1>Check a business idea against what customers already say</h1>
+<p class="lead">For founders of new and small businesses who would otherwise guess.</p>
+<dl class="facts" data-section="facts">
+<div><dt>Owner</dt><dd>Dicky Prigara</dd></div><div><dt>Status</dt><dd>Draft</dd></div><div><dt>Version</dt><dd>0.3, 25 December 2026</dd></div><div><dt>Release</dt><dd>Pilot, date not set</dd></div>
+</dl>
+<div class="notice" data-section="summary"><h3>In short</h3><p>Professional market research costs more than many early founders can pay. MarketLens turns customer conversations into a market study and a competitor comparison, with a source behind every finding. Before the pilot starts, the open questions on the last page need an answer.</p></div>
+
+<section data-section="problem"><p class="label">The problem</p><h2>Founders without a research budget launch by guessing</h2>
+<p>The cheapest professional research package starts at Rp25 million, about five months of Bandung’s minimum wage, and a full project usually takes two to three months. A founder with a new idea often has neither the money nor the time. When the guess is wrong, they build the wrong product or set the wrong price. We assume founders feel this problem strongly. Interviews must confirm it.</p>
+<p class="source">Sources: <a href="https://sigmaresearch.co.id/biaya-riset-pasar-indonesia/">Sigma Research</a>, prices. <a href="https://jabarprov.go.id/en/berita/umk-kota-bandung-2026-ditetapkan-rp4-737-678-22616">West Java Government</a>, wage. <a href="https://www.orr-consulting.com/post/market-research-cost">Orr Consulting</a>, timeline.</p></section>
+
+<section data-section="users"><p class="label">Users</p><h2>The first user is a founder about to commit to an idea</h2>
+<p><b>When</b> I’m about to launch a product or set a price, <b>I want</b> to see what customers like, dislike and compare, <b>so I can</b> decide with evidence before I spend.</p>
+<p>The business can be new, or small and already running. Consulting firms may come later.</p></section>
+
+<section data-section="goals"><p class="label">Goals and limits</p><h2>Give a first look that the founder can check</h2>
+<div class="pair"><div><h3>Goals</h3><ul><li>Every finding can be traced to a real post.</li><li>A founder gets a study in minutes, not months.</li><li>Each study is cheap to run, and the cost is known.</li></ul></div>
+<div data-nongoals><h3>Not in this version</h3><ul><li>Collecting posts automatically. The founder adds them.</li><li>Copying content from sites that forbid it.</li><li>Replacing professional research for big decisions.</li><li>PDF export.</li></ul></div></div></section>
+
+<section data-section="flow"><p class="label">How it works</p><h2>The founder goes from idea to study in four steps</h2>
+<div class="steps"><div><h3>1. Describe</h3><p>Write the idea, the target customer and any known competitors.</p></div><div><h3>2. Add sources</h3><p>Paste text, upload files or add the link of a public page.</p></div><div><h3>3. Get the study</h3><p>See what customers say and how competitors compare.</p></div><div><h3>4. Check</h3><p>Open the original posts behind any finding.</p></div></div></section>
+
+<section data-section="requirements"><p class="label">Requirements</p><h2>Findings must be traceable before anything else is added</h2>
+<table class="long"><thead><tr><th>ID</th><th style="width:37%">Need</th><th>Priority</th><th>How we know it works</th></tr></thead><tbody>
+<tr data-req="R1"><td>R1</td><td><b>Start a study</b> from an idea, a target customer and optional competitors</td><td><span class="prio must">Must</span></td><td class="accept">A study can be saved without competitors, but not without an idea.</td></tr>
+<tr data-req="R2"><td>R2</td><td><b>Add sources</b>: pasted text, files (TXT, MD, CSV, PDF) or a page link</td><td><span class="prio must">Must</span></td><td class="accept">All three ways work. Uploading the same file twice adds it once.</td></tr>
+<tr data-req="R3"><td>R3</td><td><b>See the source</b> of every finding</td><td><span class="prio must">Must</span></td><td class="accept">Each finding opens at least one original post, and each quote matches it word for word.</td></tr>
+<tr data-req="R4"><td>R4</td><td><b>Trust the counts</b> beside each finding</td><td><span class="prio must">Must</span></td><td class="accept">The count equals the number of posts that open. The AI never estimates it.</td></tr>
+<tr data-req="R5"><td>R5</td><td><b>Compare competitors</b> by praise and complaints</td><td><span class="prio must">Must</span></td><td class="accept">Every named competitor has a row. Without sources, it says “Not enough data”.</td></tr>
+<tr data-req="R6"><td>R6</td><td><b>Control the cost</b> of AI use</td><td><span class="prio must">Must</span></td><td class="accept">Each study shows its cost. New AI work stops at the daily limit (US$1 by default).</td></tr>
+<tr data-req="R7"><td>R7</td><td><b>Sign in</b> before using the app</td><td><span class="prio must">Must</span></td><td class="accept">A visitor who isn’t signed in can’t open a study or start one.</td></tr>
+<tr data-req="R8"><td>R8</td><td><b>Ask a follow-up question</b> about the sources</td><td><span class="prio should">Should</span></td><td class="accept">Answers cite a source. If there is none, the app says “Not found in your sources”.</td></tr>
+<tr data-req="R9"><td>R9</td><td><b>Tell evidence from AI ideas</b>, such as suggested solutions</td><td><span class="prio should">Should</span></td><td class="accept">Every AI idea has a label and a link to the finding it is based on.</td></tr>
+<tr data-req="R10"><td>R10</td><td><b>Export the study</b> as a Markdown file</td><td><span class="prio should">Should</span></td><td class="accept">The file contains every finding with its source.</td></tr>
+<tr data-req="R11"><td>R11</td><td><b>Add public market data</b>, such as World Bank figures</td><td><span class="prio">Could</span></td><td class="accept">Each figure shows its publisher and year.</td></tr>
+<tr data-req="R12"><td>R12</td><td><b>Use a dark theme</b></td><td><span class="prio">Could</span></td><td class="accept">All text meets a 4.5:1 contrast ratio in both themes.</td></tr>
+</tbody></table></section>
+
+<section data-section="metrics"><p class="label">Success metrics</p><h2>The pilot must show that findings are right and useful</h2>
+<table><tr><th style="width:32%">Metric</th><th style="width:22%">Today</th><th>Target</th><th style="width:21%">Status</th></tr>
+<tr><td>Findings that open a matching source</td><td>No data</td><td>100%</td><td><span class="status">Not measured yet</span></td></tr>
+<tr><td>Findings a researcher agrees with</td><td>No data</td><td>To be set with researchers</td><td><span class="status">Not measured yet</span></td></tr>
+<tr><td>Time from idea to study</td><td>2 to 3 months with an agency</td><td>Minutes; exact limit to be set</td><td><span class="status">Not measured yet</span></td></tr>
+<tr><td>Running cost of one study</td><td>No data</td><td>To be set after the prototype</td><td><span class="status">Not measured yet</span></td></tr>
+<tr><td>Founders who act on a finding</td><td>No data</td><td>To be set before the pilot</td><td><span class="status">Not measured yet</span></td></tr></table>
+<p class="source">Agency time: <a href="https://www.orr-consulting.com/post/market-research-cost">Orr Consulting</a>.</p></section>
+
+<section data-section="risks"><p class="label">Risks</p><h2>The biggest risk is a confident answer that is wrong</h2>
+<table><tr><th style="width:42%">Risk</th><th>Response</th></tr>
+<tr><td>The AI misreads posts, and a founder spends money because of it.</td><td>Show the source of every finding (R3), and have researchers check the findings before wider use.</td></tr>
+<tr><td>People who post online don’t represent all customers.</td><td>Call the study a first look, and say so on every study.</td></tr>
+<tr><td>Adding sources by hand is too much work for a founder.</td><td>Watch founders do it in the pilot. If they stop at this step, look at official data connections next.</td></tr>
+<tr><td>Posts contain names or other personal details.</td><td>Decide what to remove, and check Indonesia’s personal data rules, before real posts are used.</td></tr></table></section>
+
+<section data-section="rollout"><p class="label">Rollout</p><h2>Prove accuracy first, then usefulness, then scale</h2>
+<table><tr><th style="width:18%">Stage</th><th>What happens</th><th style="width:40%">Move on when</th></tr>
+<tr><td><b>Prototype</b></td><td>Build all Must requirements and run one real study.</td><td>Every finding in that study opens a matching source.</td></tr>
+<tr><td><b>Pilot</b></td><td>Founders use it for free. Researchers check the findings. One consulting firm tries it.</td><td>The accuracy and usefulness targets are met.</td></tr>
+<tr><td><b>Scale</b></td><td>Offer it inside a marketplace or business app.</td><td>To be planned after the pilot.</td></tr></table></section>
+
+<section data-section="questions"><p class="label">Open questions</p><h2>Five decisions are needed before the pilot</h2>
+<table><tr><th>Question</th><th style="width:20%">Owner</th><th style="width:20%">Needed before</th></tr>
+<tr><td>Do founders have this problem often enough, and what do they use today?</td><td>Dicky Prigara</td><td>Prototype</td></tr>
+<tr><td>Which personal details must be removed from posts?</td><td>Dicky Prigara</td><td>Prototype</td></tr>
+<tr><td>Does the first version work in Indonesian, English or both?</td><td>Dicky Prigara</td><td>Prototype</td></tr>
+<tr><td>How accurate is accurate enough, and who checks it?</td><td>Dicky Prigara, with researchers</td><td>Pilot</td></tr>
+<tr><td>How many founders join the pilot, and for how long?</td><td>Dicky Prigara</td><td>Pilot</td></tr></table></section>
+</body></html>

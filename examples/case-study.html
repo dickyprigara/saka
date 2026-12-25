@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>MarketLens case study</title><link rel="stylesheet" href="saka.css"></head>
+<body data-type="case-study">
+<div class="bar-top"></div>
+<p class="kind">Case study: MarketLens</p>
+<h1>Making market research affordable for new and small businesses</h1>
+<p class="lead">A tool that turns public online conversations into a first market study, so a founder can check an idea before spending savings on it.</p>
+<dl class="facts" data-section="facts">
+<div><dt>Role</dt><dd>Product manager</dd></div><div><dt>Period</dt><dd>November 2026 to now</dd></div><div><dt>Team</dt><dd>Solo, building with Claude Code</dd></div><div><dt>Status</dt><dd>Prototype</dd></div>
+</dl>
+<div class="notice" data-section="summary"><h3>In short</h3><p>In Indonesia, the cheapest professional research package costs about five months of Bandung’s minimum wage. I’m building MarketLens to give new and small businesses a cheaper first look, with a source behind every finding. It is a prototype, and it has no measured results yet.</p></div>
+
+<section data-section="problem"><p class="label">The problem</p><h2>The cheapest research package costs five months of wages</h2>
+<p>Founders of new and small businesses need to know who their customers are, what they want and who else is selling to them. Research agencies can answer that, but a full project usually takes two to three months. The prices below are out of reach for many new and small businesses.</p>
+<script type="application/json" data-chart>
+{"type": "hbar", "title": "The basic package costs five months of wages", "show_title": false,
+ "items": [{"label": "One focus group", "value": 3.166}, {"label": "Basic package", "value": 5.277}, {"label": "Online study", "value": 6.332}, {"label": "National study", "value": 42.215}],
+ "focus": "Basic package", "unit": "months",
+ "note": "Lowest listed price of each option, in months of Bandung’s 2026 minimum wage (Rp4,737,678), rounded.",
+ "source": [{"text": "Sigma Research (prices)", "url": "https://sigmaresearch.co.id/biaya-riset-pasar-indonesia/"}, {"text": "West Java Government (wage)", "url": "https://jabarprov.go.id/en/berita/umk-kota-bandung-2026-ditetapkan-rp4-737-678-22616"}, {"text": "Orr Consulting (project time)", "url": "https://www.orr-consulting.com/post/market-research-cost"}]}
+</script>
+</section>
+
+<section data-section="audience"><p class="label">Who it is for</p><h2>Founders of new and small businesses who would otherwise guess</h2>
+<p>Of Indonesia’s 30.2 million non-agricultural small businesses, 99.7% are micro businesses, with sales of Rp2 billion a year or less. Whether they run a food stall in Bandung or are starting an online shop in Jakarta, founders need a quick answer to one question: is this idea worth my money?</p>
+<p class="source">Source: <a href="https://kadin.id/en/data-dan-statistik/umkm-indonesia/">KADIN, end of 2025</a>. Definition: <a href="https://news.ddtc.co.id/berita/nasional/28040/usaha-mikro-kecil-boleh-bayar-upah-lebih-rendah-dari-ump">PP 7/2021</a>.</p></section>
+
+<section data-section="decisions"><p class="label">What I decided</p><h2>Trust and running cost come before more features</h2>
+<table><tr><th style="width:29%">Decision</th><th>Why</th><th style="width:31%">What I gave up</th></tr>
+<tr><td><b>Link every finding to its source</b></td><td>A founder should be able to check an answer before betting savings on it.</td><td>Findings that can’t be traced to a post are left out.</td></tr>
+<tr><td><b>Offer a first look, not a full study</b></td><td>Online posts don’t represent every customer. Big decisions still need a professional study.</td><td>A bigger promise that would be easier to sell.</td></tr>
+<tr><td><b>Track the cost of every answer</b></td><td>The tool only helps new and small businesses if it stays cheap to run.</td><td>Time that could have gone into features.</td></tr>
+<tr><td><b>Build one product, not four demos</b></td><td>Market research, competitor analysis, source search and an AI agent all serve the same user.</td><td>Four quick, separate portfolio pieces.</td></tr></table></section>
+
+<section data-section="solution"><p class="label">What I’m making</p><h2>The founder describes an idea and gets a study they can check</h2>
+<div class="steps"><div><h3>1. Describe</h3><p>Write the product or business idea in a few sentences.</p></div><div><h3>2. Collect</h3><p>Add public posts, reviews and forum threads about it.</p></div><div><h3>3. Understand</h3><p>AI groups what people like, what frustrates them and which rivals they name.</p></div></div>
+<div class="mock" data-figure><h3>Market study: bottled iced coffee, Bandung</h3><div class="two"><div class="card"><h3>What people talk about</h3>
+<div class="line"><span>Too sweet by default</span><b>48 posts</b></div><div class="line"><span>Delivery costs more than the drink</span><b>31 posts</b></div><div class="line"><span>One-liter bottles for the office</span><b>22 posts</b></div></div>
+<div class="card"><h3>Try first</h3><p>Offer a less-sweet option and test it with ten regular customers.</p></div></div></div>
+<p class="source">Concept screen. The business and all numbers in it are example data, not results.</p></section>
+
+<section data-section="results"><p class="label">Results</p><h2>Nothing is measured yet, so these are the tests to pass</h2>
+<table><tr><th style="width:23%">Question</th><th style="width:22%">Target</th><th>How I’ll measure it</th><th style="width:22%">Status</th></tr>
+<tr><td>Are the findings right?</td><td>To be set with researchers</td><td>Researchers compare each finding with the posts behind it.</td><td><span class="status">Not measured yet</span></td></tr>
+<tr><td>Is it fast enough?</td><td>Minutes, not months</td><td>Time from the written idea to a finished study.</td><td><span class="status">Not measured yet</span></td></tr>
+<tr><td>Is it cheap enough?</td><td>Affordable for a new or small business</td><td>Running cost of each study, recorded by the tool.</td><td><span class="status">Not measured yet</span></td></tr>
+<tr><td>Does it help a founder decide?</td><td>To be set in the pilot</td><td>Founders use it for free and say what they changed.</td><td><span class="status">Not measured yet</span></td></tr></table></section>
+
+<section data-section="learned"><p class="label">What I learned</p><h2>To design a research tool, I had to do the research first</h2><p>I had to find out who needs it, what they can afford and what already exists. That work showed me how much of the gap between big and small businesses comes from access to information.</p></section>
+<div class="notice" data-section="next"><h3>Next step</h3><p>Run a free pilot with founders of new and small businesses, and ask researchers to check whether the findings are accurate.</p></div>
+<section data-section="sources"><h3>Sources</h3><ul class="sources">
+<li><a href="https://sigmaresearch.co.id/biaya-riset-pasar-indonesia/">Sigma Research Indonesia</a>: research prices, 2025–2026</li>
+<li><a href="https://jabarprov.go.id/en/berita/umk-kota-bandung-2026-ditetapkan-rp4-737-678-22616">West Java Government</a>: Bandung minimum wage, 2026</li>
+<li><a href="https://www.orr-consulting.com/post/market-research-cost">Orr Consulting</a>: how long a research project takes</li>
+<li><a href="https://kadin.id/en/data-dan-statistik/umkm-indonesia/">KADIN</a>: small business data, end of 2025</li>
+<li><a href="https://news.ddtc.co.id/berita/nasional/28040/usaha-mikro-kecil-boleh-bayar-upah-lebih-rendah-dari-ump">DDTCNews</a>: micro business definition in PP 7/2021</li>
+</ul></section>
+</body></html>
