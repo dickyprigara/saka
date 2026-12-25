@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Branch service recovery</title><link rel="stylesheet" href="saka.css"></head>
+<body data-type="slides">
+<section class="slide cover"><p class="kind">Service recovery plan for a finance company branch</p><h1>Fix two services to win customers back</h1><p class="lead">What went wrong, what to change and what we need from management</p><p class="foot">Example deck. The company is not named and all numbers are made up.</p>
+<aside class="notes">Open with the good news: most of the branch works well. Two services pull the score down, and the branch can start fixing both.</aside></section>
+
+<section class="slide" data-section="summary"><p class="label">Summary</p><h2>Slow service and unsolved complaints drive the low score</h2>
+<div class="body"><div class="numbers"><div class="hot"><b>65%</b><p>customer satisfaction, against a target of 80%</p></div><div><b>2 of 6</b><p>services score below 2.5 out of 5</p></div><div><b>4 weeks</b><p>to test three changes in one branch</p></div></div></div>
+<p class="source">Survey of 120 branch customers. Example data.</p>
+<aside class="notes">If you remember one thing: this is not a problem with the whole branch. Fix speed and complaints first.</aside></section>
+
+<section class="slide"><p class="label">What is happening</p><h2>Complaint handling and speed score far below the rest</h2>
+<div class="body split"><div>
+<script type="application/json" data-chart>
+{"type": "hbar", "size": "slide", "show_title": false, "title": "Complaint handling and speed score far below the rest", "items": [{"label": "Office comfort", "value": 4.3}, {"label": "Staff attitude", "value": 4.0}, {"label": "Clear information", "value": 3.6}, {"label": "Paperwork", "value": 3.1}, {"label": "Service speed", "value": 2.3}, {"label": "Complaint handling", "value": 2.1}], "focus": "Complaint handling", "decimals": 1, "note": "Average score out of 5, 120 customers.", "source": "Example data"}
+</script></div><div><h3>Customers like the people</h3><p>Comfort and staff attitude score 4 or more. They dislike the wait, and what happens after they complain.</p></div></div>
+<aside class="notes">Point at the top bars first. Staff are not the problem, so training alone won't fix this.</aside></section>
+
+<section class="slide"><p class="label">What is happening</p><h2>Waiting passes the ten-minute limit from 10:00 to 13:00</h2>
+<div class="body split"><div>
+<script type="application/json" data-chart>
+{"type": "line", "size": "slide", "show_title": false, "title": "Waiting passes the ten-minute limit from 10:00 to 13:00", "categories": ["8:00", "9:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"], "series": [{"name": "Wait", "values": [4, 8, 13, 17, 16, 12, 7, 5]}, {"name": "Limit", "values": [10, 10, 10, 10, 10, 10, 10, 10]}], "focus": "Wait", "note": "Average wait in minutes, by hour of arrival.", "source": "Example data"}
+</script></div><div><h3>It is a peak, not a full day</h3><p>Four busy hours cause the problem, so move people to those hours before hiring anyone.</p></div></div>
+<aside class="notes">This is why we suggest moving people to the peak instead of hiring.</aside></section>
+
+<section class="slide"><p class="label">Why</p><h2>Every request joins the same queue, however small it is</h2>
+<div class="body"><div class="steps"><div><h3>1. One queue</h3><p>A payment question waits behind a long complaint.</p></div><div><h3>2. One path</h3><p>Even small complaints go to head office for approval.</p></div><div><h3>3. No update</h3><p>Customers hear nothing, so they come back and queue again.</p></div></div></div>
+<aside class="notes">Tell it as one customer's day. The third step feeds the first one.</aside></section>
+
+<section class="slide"><p class="label">The plan</p><h2>Three changes remove work from the queue</h2>
+<div class="body"><table><tr><th style="width:27%">Change</th><th>What is different</th><th style="width:25%">Owner</th></tr>
+<tr><td><b>Sort complaints</b></td><td>Service staff solve small ones on the spot. Only serious ones go to head office.</td><td>Service lead</td></tr>
+<tr><td><b>Split the queue</b></td><td>Quick requests get their own counter from 10:00 to 13:00.</td><td>Branch manager</td></tr>
+<tr><td><b>Send updates</b></td><td>Every open complaint gets a message within one working day.</td><td>Complaint officer</td></tr></table></div>
+<aside class="notes">None of these needs a new system. Each one has a single owner.</aside></section>
+
+<section class="slide"><p class="label">How we will know</p><h2>The branch checks three numbers every week</h2>
+<div class="body"><table><tr><th>Measure</th><th class="num">Today</th><th class="num">Target</th><th>Status</th></tr>
+<tr><td><b>Longest average wait</b></td><td class="num">17 minutes</td><td class="num">10 minutes</td><td><span class="status measured">Measured</span></td></tr>
+<tr><td><b>Complaints solved on the spot</b></td><td class="num">About 20%</td><td class="num">60%</td><td><span class="status estimate">Estimate</span></td></tr>
+<tr><td><b>Complaints updated in one day</b></td><td class="num">No data</td><td class="num">90%</td><td><span class="status">Not measured yet</span></td></tr></table></div>
+<p class="source">Status describes today’s number. Example data.</p>
+<aside class="notes">Be open that one number is an estimate and one doesn't exist yet. Week one is for measuring it.</aside></section>
+
+<section class="slide" data-section="decision"><p class="label">Decision</p><h2>We need approval for a four-week test in one branch</h2>
+<div class="body"><ul><li>Let service staff close small complaints without head office</li><li>Move one person to the quick counter from 10:00 to 13:00</li><li>Review the three numbers for 15 minutes each week</li></ul>
+<div class="notice"><h3>Can we start on the first Monday of next month?</h3><p>If waits stay above ten minutes after four weeks, we stop and look again.</p></div></div>
+<aside class="notes">Ask the question, then stop talking. Offer a smaller test if they hesitate.</aside></section>
+</body></html>
