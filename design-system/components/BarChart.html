@@ -1,0 +1,8 @@
+<!-- @dsCard group="Data" height=312 -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..700&display=swap"><style>body{margin:0;padding:24px;background:var(--bg-subtle);color:var(--text);font-family:var(--font-sans)}.r{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.w{max-width:640px}</style>
+</head><body><div id="root"></div>
+<script>
+const h=React.createElement,A=Saka,S=React.useState;
+function Demo(){return h("div",{className:"w"},h(A.BarChart,{title:"Average score, out of 5",max:5,source:"branch survey, 150 respondents",items:[{label:"Office comfort",value:4.54,display:"4.54"},{label:"Application speed",value:4,display:"4.00"},{label:"Service desk",value:2,display:"2.00",tone:"notice"},{label:"Complaints",value:1.92,display:"1.92",tone:"notice"}]}))}
+ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script></body></html>

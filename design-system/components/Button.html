@@ -1,0 +1,8 @@
+<!-- @dsCard group="Actions" height=150 -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..700&display=swap"><style>body{margin:0;padding:24px;background:var(--bg-subtle);color:var(--text);font-family:var(--font-sans)}.r{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.w{max-width:640px}</style>
+</head><body><div id="root"></div>
+<script>
+const h=React.createElement,A=Saka,S=React.useState;
+function Demo(){return h("div",{className:"r"},h(A.Button,{variant:"primary"},"Save report"),h(A.Button,null,"Export"),h(A.Button,{variant:"plain"},"View history"),h(A.Button,{variant:"danger"},"Delete report"),h(A.Button,{disabled:true},"Save report"))}
+ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script></body></html>

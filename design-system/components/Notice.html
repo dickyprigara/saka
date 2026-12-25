@@ -1,0 +1,8 @@
+<!-- @dsCard group="Feedback" height=330 -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..700&display=swap"><style>body{margin:0;padding:24px;background:var(--bg-subtle);color:var(--text);font-family:var(--font-sans)}.r{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.w{max-width:640px}</style>
+</head><body><div id="root"></div>
+<script>
+const h=React.createElement,A=Saka,S=React.useState;
+function Demo(){return h("div",{className:"w",style:{display:"grid",gap:12}},h(A.Notice,{title:"Estimate"},"This figure assumes both weak scores reach 4.0."),h(A.Notice,{tone:"warning",title:"Data is from 2022"},"Check the source again before you decide."),h(A.Notice,{tone:"danger",title:"Report not saved"},"Check your connection, then select Save report again."))}
+ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script></body></html>
