@@ -1,12 +1,14 @@
 # Saka
 
-Saka helps you make case studies and product requirements (PRDs) that a reader can check. It is a skill for Claude, plus the design system behind it.
+Saka helps you make case studies, product requirements (PRDs) and slides that a reader can check. It is a skill for Claude, plus the design system behind it.
 
 Every chart needs a source, and every result says how sure you are: measured, estimated, observed or not measured.
 
 | Case study | PRD | Charts |
 |---|---|---|
 | ![First page of a case study](docs/case-study.png) | ![Requirements table of a PRD](docs/prd.png) | ![Line and bar charts](docs/charts.png) |
+
+![A slide with a chart of six service scores](docs/slides.png)
 
 ## Why I built it
 
@@ -21,6 +23,7 @@ The build stops when:
 - a result has no status
 - a requirement has no priority or no clear way to test it
 - an open question has no owner or deadline
+- a slide has text below 24px, runs off the edge or has a title that isn't a full point
 
 It can't tell whether a fact is true. That is still your job.
 
@@ -41,17 +44,17 @@ python3 saka-documents/scripts/build.py examples/case-study.html --out case-stud
 
 | Folder | What it holds |
 |---|---|
-| `saka-documents/` | The skill: instructions, two templates, the chart script and the checks |
+| `saka-documents/` | The skill: instructions, three templates, the chart script and the checks |
 | `design-system/` | Colors, type, spacing and 10 interface components, with light, dark and high-contrast themes |
-| `examples/` | A case study, a PRD and sample charts, as HTML and PDF |
+| `examples/` | A case study, a PRD, a slide deck and sample charts, as HTML and PDF |
 
 The component previews need the page around them that Claude's design system viewer provides, so opening one alone shows a blank page.
 
-The examples are about MarketLens, a prototype of mine. Its concept screen and the sample charts use made-up numbers, and they say so.
+The case study and PRD are about MarketLens, a prototype of mine. Its concept screen and the sample charts use made-up numbers, and they say so. The slide deck is a separate, anonymous example with made-up numbers.
 
 ## Limits
 
-- Two document types: case study and PRD.
+- Three document types: case study, PRD and slides. Slides are a PDF, not an editable PowerPoint.
 - Three chart types: bar, horizontal bar and line. No negative values yet.
 - English and Indonesian labels.
 - Tested on a few of my own documents so far.
