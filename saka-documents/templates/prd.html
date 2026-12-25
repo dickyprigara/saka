@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>[[Product]] PRD</title><link rel="stylesheet" href="saka.css"></head>
+<body data-type="prd">
+<!-- Replace every [[...]]. Headings are full sentences that state the point. -->
+<div class="bar-top"></div>
+<p class="kind">Product requirements: [[Product or feature]]</p>
+<h1>[[What the user will be able to do]]</h1>
+<p class="lead">[[One sentence: for whom, and why now]]</p>
+<dl class="facts" data-section="facts">
+<div><dt>Owner</dt><dd>[[Name]]</dd></div><div><dt>Status</dt><dd>[[Draft, In review, Agreed]]</dd></div><div><dt>Version</dt><dd>[[0.1, date]]</dd></div><div><dt>Release</dt><dd>[[Stage or date]]</dd></div>
+</dl>
+<div class="notice" data-section="summary"><h3>In short</h3><p>[[Problem. Proposal. What is needed from the reader.]]</p></div>
+
+<section data-section="problem"><p class="label">The problem</p><h2>[[The problem as a sentence]]</h2><p>[[Text]]</p><p class="source">Source: <a href="[[url]]">[[Source]]</a></p></section>
+
+<section data-section="users"><p class="label">Users</p><h2>[[The main user]]</h2><p>[[When..., I want..., so I can...]]</p></section>
+
+<section data-section="goals"><p class="label">Goals and limits</p><h2>[[The main goal]]</h2>
+<div class="pair"><div><h3>Goals</h3><ul><li>[[Goal]]</li></ul></div><div data-nongoals><h3>Not in this version</h3><ul><li>[[Limit]]</li></ul></div></div></section>
+
+<section data-section="flow"><p class="label">How it works</p><h2>[[The main path as a sentence]]</h2>
+<div class="steps"><div><h3>1. [[Step]]</h3><p>[[Text]]</p></div><div><h3>2. [[Step]]</h3><p>[[Text]]</p></div><div><h3>3. [[Step]]</h3><p>[[Text]]</p></div></div></section>
+
+<section data-section="requirements"><p class="label">Requirements</p><h2>[[What this version must get right]]</h2>
+<!-- class: must, should, or none for Could. Won't goes under "Not in this version". -->
+<table class="long"><thead><tr><th>ID</th><th style="width:36%">Need</th><th>Priority</th><th>How we know it works</th></tr></thead><tbody>
+<tr data-req="R1"><td>R1</td><td><b>[[Need]]</b></td><td><span class="prio must">Must</span></td><td class="accept">[[A yes or no test]]</td></tr>
+</tbody></table></section>
+
+<section data-section="metrics"><p class="label">Success metrics</p><h2>[[How we will know it helped]]</h2>
+<table><tr><th>Metric</th><th>Today</th><th>Target</th><th>Status</th></tr>
+<tr><td>[[Metric]]</td><td>[[Baseline]]</td><td>[[Target or To be set]]</td><td><span class="status">Not measured yet</span></td></tr></table></section>
+
+<section data-section="risks"><p class="label">Risks</p><h2>[[The biggest risk]]</h2>
+<table><tr><th style="width:45%">Risk</th><th>Response</th></tr><tr><td>[[Risk]]</td><td>[[Response]]</td></tr></table></section>
+
+<section data-section="rollout"><p class="label">Rollout</p><h2>[[The order of release]]</h2>
+<table><tr><th>Stage</th><th>What happens</th><th>Move on when</th></tr><tr><td><b>[[Stage]]</b></td><td>[[Text]]</td><td>[[Condition]]</td></tr></table></section>
+
+<section data-section="questions"><p class="label">Open questions</p><h2>[[What must be decided first]]</h2>
+<table><tr><th>Question</th><th>Owner</th><th>Needed before</th></tr><tr><td>[[Question]]</td><td>[[Name]]</td><td>[[Stage or date]]</td></tr></table></section>
+</body></html>
