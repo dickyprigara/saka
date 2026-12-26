@@ -64,3 +64,11 @@ ul.points{margin:0;padding-left:12pt}ul.points li{margin-bottom:2pt;break-inside
 .outcomes{list-style:none;margin:0;padding:0}.outcomes li{display:grid;grid-template-columns:1fr 78pt;gap:12pt;align-items:start;padding:3.5pt 0;border-bottom:.75pt solid var(--border)}.outcomes li:first-child{padding-top:0}.outcomes li:last-child{border:0}
 .outcomes .status{justify-self:end}
 .status.delivered{background:var(--tint);color:var(--accent)}
+/* one-page report */
+body[data-type="one-pager"] .bar-top{margin-bottom:14pt}body[data-type="one-pager"] h1{font-size:22pt;margin-bottom:4pt}
+body[data-type="one-pager"] section{margin-top:12pt}body[data-type="one-pager"] h2{font-size:12.5pt;margin-bottom:4pt}body[data-type="one-pager"] table{margin:4pt 0 0}body[data-type="one-pager"] td,body[data-type="one-pager"] th{padding:5pt 8pt}body[data-type="one-pager"] .notice{margin-top:10pt}
+.byline{color:var(--text2);font-size:9pt;margin:0}
+.keys{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10pt}.keys>div{border:.75pt solid var(--border);border-top:2.5pt solid var(--accent);border-radius:3pt;padding:8pt 10pt}
+.keys b{display:block;font-size:19pt;line-height:1.25;letter-spacing:-.015em;color:var(--accent)}.keys p{margin:1pt 0 4pt;line-height:1.4}.keys .source{margin:0}
+.split{display:grid;grid-template-columns:236pt 1fr;gap:20pt;align-items:start}.split .chart{margin-top:0}.split .chart-title{font-size:9.5pt}
+.finds{margin:0;padding:0;list-style:none}.finds li{padding:5pt 0;border-bottom:.75pt solid var(--border)}.finds li:first-child{padding-top:0}.finds li:last-child{border:0}.finds b{display:block}
