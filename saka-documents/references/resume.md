@@ -18,7 +18,7 @@ If an employer's form asks for a photo or personal details, give them there and 
 
 - Start with a verb. One idea, two lines, 35 words at most. Three to six per job.
 - Say from what to what: "raised monthly sales from 5 to 15 units" beats "raised sales by 200%".
-- A resume has no status labels, so the words must carry them: "about 50% faster (team estimate)". If nothing was measured, say what changed and give no number.
+- A resume has no status labels, so the words must carry them: "about 20% cheaper (finance team's estimate)". If the number is only the person's own guess, leave it out and say what changed.
 - "Led", "built" and "owned" only for what the person did. Otherwise "helped", "managed delivery of" or "with a team of 6".
 - Two things that happened together are not cause and effect. Write "after the change".
 

@@ -20,7 +20,7 @@ There is no pie or donut: people compare bar lengths more easily. Over the limit
 ## Rules
 
 - The title states the insight: "Price complaints passed waiting time in November", not "Complaints by month". Check that the numbers really show it.
-- `source` is required. Made-up numbers say "Example data".
+- Give a `source`. Without one, the chart says "No source given" and the build asks for it. Made-up numbers say "Example data".
 - One orange `focus`: the thing the title talks about. No focus is fine too.
 - Bars start at zero. A line may start higher with `"zero": false`; the note then says so.
 - Use exact values and let `decimals` round them for display.

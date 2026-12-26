@@ -23,7 +23,7 @@ Aim for 220 to 320 words. Up to about 430 can fit, but it looks crowded.
 
 ## Numbers
 
-- Each number carries a status label (`Measured`, `Estimate`, `Observed`, `Not measured yet`), a linked source for an outside figure, or "Example data".
+- Each number carries a status label (`Measured`, `Estimate`, `Observed`, `Not measured yet`), a linked source for an outside figure, or "Example data". If the user can't name a source, it says "No source given".
 - Why: "Late deliveries: 18%" makes a reader ask who says so. "18%, delivery log, October" answers it. The same goes for an action: "Fix the delivery guide" helps nobody until it says who does it and when it is done.
 - Give the comparison in the same box: against last month, the target or another option. A number alone says little.
 - Bad news stays in. If the main number got worse, it goes first.
