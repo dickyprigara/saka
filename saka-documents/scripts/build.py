@@ -12,8 +12,10 @@ import chart
 SKILL = Path(__file__).resolve().parent.parent
 REQUIRED = {"case-study": ["facts", "summary", "problem", "decisions", "solution", "results", "learned", "next", "sources"],
             "prd": ["facts", "summary", "problem", "users", "goals", "flow", "requirements", "metrics", "risks", "rollout", "questions"],
-            "slides": ["summary", "decision"]}
-LIMIT = {"case-study": 4, "prd": 6, "slides": 12}
+            "slides": ["summary", "decision"],
+            "resume": ["contact", "summary", "experience", "skills", "education"],
+            "portfolio": ["contact", "overview"]}
+LIMIT = {"case-study": 4, "prd": 6, "slides": 12, "resume": 2, "portfolio": 8}
 DECK = []    # what Chromium measured, for the PowerPoint file
 LAYOUT = []  # problems Chromium measured on the slides
 
@@ -117,6 +119,54 @@ def check_slides(body, warn):
         if 'class="numbers"' in s and 'class="source"' not in s: bad.append(f"slide {i}: big numbers without a source")
     return bad
 
+def plain(html): return " ".join(unescape(re.sub(r"<[^>]+>", " ", html)).split())
+
+def check_resume(body, pdf, warn):
+    bad = []
+    if re.search(r"<(table|img|svg|canvas)\b", body): bad.append("a resume has no tables, pictures or charts: hiring software may skip them")
+    if not re.search(r'href="mailto:[^"]+@', body): bad.append("contact: no email address")
+    jobs = re.findall(r'<article class="job">.*?</article>', body, re.S)
+    if not jobs: bad.append("experience: no jobs found")
+    for j in jobs:
+        t = re.search(r"<h3>(.*?)</h3>", j, re.S); name = plain(t.group(1)) if t else "a job"
+        d = re.search(r'class="dates">(.*?)</p>', j, re.S)
+        if not d or not re.search(r"(19|20)\d\d", d.group(1)): bad.append(f"{name}: no dates")
+        if not re.search(r'class="org">\s*[^<\s]', j): bad.append(f"{name}: no company")
+        if "<li>" not in j: bad.append(f"{name}: says nothing about the work")
+    for li in map(plain, re.findall(r"<li>(.*?)</li>", body, re.S)):
+        n = len(li.split())
+        if n > 35: warn.append(f"long bullet ({n} words): {li[:50]}...")
+        if re.search(r"\d\s?%", li) and not re.search(r"→|\bfrom\b|\bdari\b|\btarget\b|estimate|perkiraan", li, re.I): warn.append(f"a percentage of what? {li[:60]}...")
+    text = plain(body)
+    for m in re.finditer(r"date of birth|marital status|religion|tanggal lahir|status pernikahan|\bagama\b|\bNIK\b", text, re.I): warn.append(f'private detail, leave it out: "{m.group(0)}"')
+    for m in re.finditer(r"results[- ]oriented|passionate|hard[- ]working|team player|detail[- ]oriented|go-getter", text, re.I): warn.append(f'says nothing a reader can check: "{m.group(0)}"')
+    if shutil.which("pdftotext"):  # does software read the headings in order?
+        read = " ".join(subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True).stdout.split()); at = 0
+        for h in map(plain, re.findall(r"<h[12]>(.*?)</h[12]>", body, re.S)):
+            i = read.find(h, at)
+            if i < 0: bad.append(f'software can\'t read "{h}" in its place'); break
+            at = i + len(h)
+    return bad
+
+def check_portfolio(body, warn):
+    bad = []; items = re.findall(r'<article class="project">.*?</article>', body, re.S)
+    if not items: return ["no projects found"]
+    for i, a in enumerate(items, 1):
+        t = re.search(r"<h2>(.*?)</h2>", a, re.S); name = plain(t.group(1))[:40] if t else f"project {i}"
+        meta = re.search(r'class="meta">(.*?)</p>', a, re.S)
+        if not meta or not re.search(r"(19|20)\d\d", meta.group(1)): bad.append(f"{name}: no date")
+        if not meta or plain(meta.group(1)).count("•") < 2: bad.append(f"{name}: give the context, your role and the date")
+        for part in ("problem", "did", "result"):
+            if f'data-part="{part}"' not in a: bad.append(f"{name}: {part} is missing")
+        res = re.search(r'data-part="result".*?</ul>', a, re.S)
+        for li in re.findall(r"<li>(.*?)</li>", res.group(0) if res else "", re.S):
+            if 'class="status' not in li: bad.append(f"{name}: a result has no status: {plain(li)[:40]}")
+    ov = re.search(r'data-section="overview".*?</section>', body, re.S)
+    rows = len(re.findall(r"<tr>\s*<td", ov.group(0))) if ov else 0
+    if rows != len(items): bad.append(f"overview: {rows} row(s) for {len(items)} project(s)")
+    if len(items) > 6 and 'class="part-title"' not in body: warn.append(f"{len(items)} projects: group them, or keep the best six")
+    return bad
+
 def check(raw, pdf, max_pages):
     bad, warn = [], []
     body = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
@@ -136,10 +186,12 @@ def check(raw, pdf, max_pages):
         rows = len(re.findall(r"<tr>\s*<td", res.group(0))); st = len(re.findall(r'class="status', res.group(0)))
         if rows != st: bad.append(f"{name}: {rows} row(s) but {st} status label(s)")
     bad += check_prd(body, warn) if kind and kind.group(1) == "prd" else []
+    bad += check_resume(body, pdf, warn) if kind and kind.group(1) == "resume" else []
+    bad += check_portfolio(body, warn) if kind and kind.group(1) == "portfolio" else []
     slides = bool(kind) and kind.group(1) == "slides"
     bad += check_slides(body, warn) if slides else []
     # paragraphs with a money amount or percentage but no link or source line in the same section
-    for sec in re.findall(r"<section.*?</section>", body, re.S):
+    for sec in [] if kind and kind.group(1) in ("resume", "portfolio") else re.findall(r"<section.*?</section>", body, re.S):
         t = unescape(re.sub(r"<[^>]+>", " ", sec))
         if re.search(r"\d[\d.,]*\s?%|Rp\s?\d|\$\s?\d|\d+\s+(million|juta|billion|miliar)", t) and not re.search(r'class="source"|href=', sec):
             warn.append("numbers without a source in: " + " ".join(t.split())[:70])
@@ -180,7 +232,7 @@ def main():
     elif a.pptx:
         try:
             import pptx_export; t = re.search(r"<title>(.*?)</title>", raw, re.S)
-            pptx_export.write(DECK, str(pdf.with_suffix(".pptx")), unescape(t.group(1)) if t else pdf.stem); print("PowerPoint:", pdf.with_suffix(".pptx"))
+            pptx_export.write(DECK, str(pdf.with_suffix(".pptx")), unescape(t.group(1)) if t else pdf.stem); print("PowerPoint:", pdf.with_suffix(".pptx"), "\nInstall the font once on each computer that opens it:", SKILL / "assets/fonts/install")
         except ImportError as e: bad.append(f"--pptx needs python-pptx ({e.name} missing): pip install python-pptx")
     for w in warn: print("Check by eye:", w)
     for b in bad: print("FAILED:", b)
