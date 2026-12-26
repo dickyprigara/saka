@@ -4,7 +4,7 @@
 
 Saka is a skill for Claude, plus the design system behind it. It turns your facts into case studies, product requirements (PRDs), slides, one-page reports, resumes and portfolios that a reader can check.
 
-Every chart needs a source, and every result says how sure you are: measured, estimated, observed or not measured.
+Every chart shows its source and every result says how sure you are. If something is missing, Saka asks you, and shows the gap when nobody knows.
 
 | Case study | PRD | Charts |
 |---|---|---|
@@ -22,16 +22,21 @@ AI tools can make a document look finished before its facts are. I wanted my own
 
 ## What it checks
 
-The build stops when:
+**It asks you** when a fact is missing that only you can know:
+
+- where a number or chart comes from
+- how sure you are of a result: measured, estimated, observed or not measured
+- who takes care of an action or an open question
+- how important a requirement is, and how to test it
+- when and where you had a job or did a project
+
+If you don't know, you still get your document. It says "No source given" or "No owner yet", so the reader can see the gap.
+
+**It stops** when the document itself is broken:
 
 - a section or placeholder is still empty
-- a chart has no title or source, or its bars don't start at zero
-- a result has no status
-- a requirement has no priority or no clear way to test it
-- an open question has no owner or deadline
-- a resume loses a word, a date or its order when software reads it
-- a portfolio project has no role, or a result without a status
-- a one-page report has a number that doesn't say where it comes from, or an action that doesn't say who does it
+- a chart has no title, or its bars don't start at zero
+- a resume loses a word or its order when software reads it
 - a slide has text below 24px, runs off the edge or has a title that isn't a full point
 
 It can't tell whether a fact is true. That is still your job.
