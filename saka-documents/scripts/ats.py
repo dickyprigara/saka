@@ -23,6 +23,9 @@ def readings(pdf):
     try:
         import pypdf; out["reader 2"] = "\n".join(p.extract_text() for p in pypdf.PdfReader(str(pdf)).pages)
     except ImportError: pass
+    try:
+        import pypdfium2; out["reader 3"] = "\n".join(p.get_textpage().get_text_range() for p in pypdfium2.PdfDocument(str(pdf)))  # what Google Drive and Chrome use
+    except ImportError: pass
     return out
 
 def lost_words(body, text):
@@ -33,6 +36,16 @@ def lost_words(body, text):
         for w in words(unescape(re.sub(r"<[^>]+>", "", block))):
             w = w.strip("()[],.;:'\"“”")
             if w and w not in flat and w not in out: out.append(w)
+    return out
+
+def joined_words(body, text):
+    """Neighbouring words that software reads as one, such as "offull" for "of full"."""
+    flat = re.sub(r"\s+", " ", text); out = []
+    src = re.sub(r"(?s)^.*?<body[^>]*>|<style.*?</style>|<svg.*?</svg>", "", body)
+    for block in re.findall(r"(?s)<(?:p|li|h1|h2|h3)\b[^>]*>(.*?)</(?:p|li|h1|h2|h3)>", src):
+        w = " ".join(unescape(re.sub(r"<[^>]+>", "", block)).split()).split(" ")
+        for a, b in zip(w, w[1:]):
+            if a and b and f"{a} {b}" not in flat and a + b in flat and a + b not in out: out.append(a + b)
     return out
 
 def check(body, pdf, warn):
@@ -58,6 +71,8 @@ def check(body, pdf, warn):
     for name, t in readings(pdf).items():
         lost = lost_words(body, t)
         if lost: bad.append(f"{name} can't find {len(lost)} word(s): {', '.join(lost[:6])}")
+        glued = joined_words(body, t)
+        if glued: bad.append(f"{name} joins {len(glued)} pair(s) of words: {', '.join(glued[:6])}")
         at, flat = 0, " ".join(t.split())
         for h in map(plain, re.findall(r"<h[123]>(.*?)</h[123]>", body, re.S)):
             i = flat.find(h, at)
