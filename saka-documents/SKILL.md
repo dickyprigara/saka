@@ -5,7 +5,7 @@ description: Make a case study, a PRD (product requirements document) or a slide
 
 # Saka documents
 
-Saka documents help a busy reader see the point, check the facts and know what happens next. The output is a PDF: A4 for documents, 16:9 for slides.
+Saka documents help a busy reader see the point, check the facts and know what happens next. The output is a PDF: A4 for documents, 16:9 for slides. Slides can also be an editable PowerPoint file.
 
 | Type | Use it for | Template | Guide | Page limit |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ Read only the guide for the type you make. If the request fits none of them (one
 3. **Ask once, briefly, for what only the user knows**: their own role, the team, dates, the result. If they can't answer or aren't there, mark the gap in the document as "Not measured yet" or leave the optional section out. Never fill a gap with a plausible guess.
 4. **Copy the template** to the working folder and fill it. Remove every `[[...]]` and every optional block that you don't use.
 5. **Numbers worth comparing?** Read `references/charts.md` before adding a chart. Charts are written as numbers and drawn by the script, never by hand.
-6. **Build**: `python3 <skill>/scripts/build.py my-doc.html --out Name_Type_Project.pdf`. The page limit comes from the type; `--max-pages` changes it. It writes the PDF and one PNG per page, then runs the checks. It exits with an error if a check fails.
+6. **Build**: `python3 <skill>/scripts/build.py my-doc.html --out Name_Type_Project.pdf`. The page limit comes from the type; `--max-pages` changes it. It writes the PDF and one PNG per page, then runs the checks. It exits with an error if a check fails. For slides, add `--pptx` when the user wants PowerPoint, Google Slides or something they can edit (needs `python-pptx`).
 7. **Look at every PNG.** Fix cut-off text, a heading alone at the bottom, a mostly empty last page, or a short table split across pages (only the PRD requirements table may continue on the next page). Build again.
 8. **Deliver the PDF.** In the reply, list the facts the user should confirm, above all anything about their personal role or decisions.
 
@@ -54,6 +54,7 @@ Read only the guide for the type you make. If the request fits none of them (one
 
 - `profile.md`: the author's details. Remove them before sharing this skill with others.
 - `scripts/chart.py`: draws bar, horizontal bar and line charts, and refuses data it can't draw honestly.
+- `scripts/pptx_export.py`: writes the PowerPoint file from the measured slides.
 - `assets/saka.css`: colours, type and components. It follows the Saka design system; if Saka changes, update this file too.
 - `assets/saka-slides.css`: slide sizes and layouts, added on top of `saka.css`.
 - `assets/fonts/`: Plus Jakarta Sans and its licence (SIL Open Font License 1.1). Keep them together.
