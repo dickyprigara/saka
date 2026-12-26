@@ -3,7 +3,7 @@
 @page{size:A4;margin:16mm 18mm 17mm;@bottom-right{content:counter(page) " / " counter(pages);font:400 9pt "Plus Jakarta Sans",Arial,sans-serif;color:#4a5768}}
 *{box-sizing:border-box}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;color:var(--text);background:var(--bg);font:400 10pt/1.55 "Plus Jakarta Sans",Arial,sans-serif;font-variant-numeric:tabular-nums;word-spacing:.06em}
+body{margin:0;color:var(--text);background:var(--bg);font:400 10pt/1.55 "Plus Jakarta Sans",Arial,sans-serif;font-variant-numeric:tabular-nums;font-variant-ligatures:none;word-spacing:.06em}
 p{margin:0 0 6pt;orphans:3;widows:3}a{color:var(--link);text-decoration:underline;text-underline-offset:2pt}
 .bar-top{height:5pt;background:var(--accent);margin-bottom:18pt}
 .kind{color:var(--link);font-weight:600;margin:0 0 4pt}
@@ -46,14 +46,14 @@ table.long{break-inside:auto}table.long tr{break-inside:avoid}table.long thead{d
 .source{font-size:9pt;color:var(--text2);margin:3pt 0 0}
 .sources{padding-left:14pt;margin:0;font-size:9pt;line-height:1.5}.sources li{margin-bottom:2pt}
 /* resume: one column, so hiring software reads it in order */
-@page resume{margin:11mm 14mm 13mm}
-body[data-type="resume"]{page:resume;font-size:9.5pt;line-height:1.4}body[data-type="resume"] .bar-top{margin-bottom:11pt}
-body[data-type="resume"] h1,body[data-type="portfolio"] h1{margin:0 0 2pt}
+@page resume{margin:14mm 17mm 14mm;@bottom-right{content:none}}@page resume-tight{margin:10mm 14mm 10mm;@bottom-right{content:none}}
+body[data-type="resume"]{page:resume;font-size:10pt;line-height:1.45;word-spacing:0;font-variant-ligatures:none}body[data-type="resume"] .bar-top{margin-bottom:12pt}
+body[data-type="resume"] h1,body[data-type="portfolio"] h1{margin:0 0 2pt}body[data-type="resume"] :is(h1,h2,h3){letter-spacing:0}.nb,.dates{white-space:nowrap}
 .headline{font-size:11pt;font-weight:600;line-height:1.4;margin:0 0 3pt}.contact{color:var(--text2);font-size:9pt;margin:0}
-body[data-type="resume"] section{margin-top:9pt}body[data-type="portfolio"] .lead{margin:4pt 0 6pt}
-body[data-type="resume"] h2{font-size:11.5pt;color:var(--accent);border-bottom:.75pt solid var(--border);padding-bottom:2pt;margin:0 0 5pt}
-.job{margin-top:7pt}h2+.job{margin-top:0}.job header{display:flex;justify-content:space-between;align-items:baseline;gap:14pt;break-after:avoid}.job h3{margin:0;font-weight:700}
-.dates{color:var(--text2);font-size:9pt;white-space:nowrap;margin:0}.org{color:var(--link);font-weight:600;margin:0 0 2pt;break-after:avoid}
+body[data-type="resume"] section{margin-top:12pt}body[data-type="portfolio"] .lead{margin:4pt 0 6pt}
+body[data-type="resume"] h2{font-size:12pt;color:var(--accent);border-bottom:.75pt solid var(--border);padding-bottom:2pt;margin:0 0 5pt}
+.job{margin-top:8pt}h2+.job{margin-top:0}.job h3{margin:0;font-weight:700}
+.org{color:var(--link);font-weight:600;margin:0 0 2pt;break-after:avoid}.dates{color:var(--text2);font-weight:400}
 ul.points{margin:0;padding-left:12pt}ul.points li{margin-bottom:2pt;break-inside:avoid}ul.points li::marker{color:var(--accent)}
 .skills p{margin:0 0 2pt}
 /* portfolio */
@@ -72,3 +72,10 @@ body[data-type="one-pager"] section{margin-top:12pt}body[data-type="one-pager"] 
 .keys b{display:block;font-size:19pt;line-height:1.25;letter-spacing:-.015em;color:var(--accent)}.keys p{margin:1pt 0 4pt;line-height:1.4}.keys .source{margin:0}
 .split{display:grid;grid-template-columns:236pt 1fr;gap:20pt;align-items:start}.split .chart{margin-top:0}.split .chart-title{font-size:9.5pt}
 .finds{margin:0;padding:0;list-style:none}.finds li{padding:5pt 0;border-bottom:.75pt solid var(--border)}.finds li:first-child{padding-top:0}.finds li:last-child{border:0}.finds b{display:block}
+/* auto-fit: build.py picks the first level that stays inside the page limit */
+:is(.fit-1,.fit-2,.fit-3) body[data-type="resume"]{page:resume-tight;line-height:1.38}:is(.fit-1,.fit-2,.fit-3) body[data-type="resume"] section{margin-top:9pt}:is(.fit-1,.fit-2,.fit-3) .job{margin-top:6pt}
+:is(.fit-2,.fit-3) body[data-type="resume"]{font-size:9.5pt}.fit-3 body[data-type="resume"]{font-size:9.2pt;line-height:1.33}.fit-3 body[data-type="resume"] section{margin-top:7pt}.fit-3 ul.points li{margin-bottom:1pt}
+@page one-tight{margin:11mm 16mm 13mm}
+:is(.fit-1,.fit-2,.fit-3) body[data-type="one-pager"]{page:one-tight}:is(.fit-1,.fit-2,.fit-3) body[data-type="one-pager"] section{margin-top:10pt}:is(.fit-1,.fit-2,.fit-3) body[data-type="one-pager"] .bar-top{margin-bottom:10pt}:is(.fit-1,.fit-2,.fit-3) body[data-type="one-pager"] .notice{padding:7pt 10pt;margin-top:8pt}
+:is(.fit-2,.fit-3) body[data-type="one-pager"]{font-size:9.5pt;line-height:1.45}:is(.fit-2,.fit-3) body[data-type="one-pager"] h1{font-size:19pt}:is(.fit-2,.fit-3) .finds li{padding:3.5pt 0}
+.fit-3 body[data-type="one-pager"]{font-size:9.2pt;line-height:1.36}.fit-3 body[data-type="one-pager"] table{font-size:9pt}.fit-3 body[data-type="one-pager"] section{margin-top:7pt}.fit-3 .keys>div{padding:5pt 9pt}.fit-3 .keys b{font-size:16pt}
