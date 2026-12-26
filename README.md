@@ -1,12 +1,16 @@
 # Saka
 
-Saka helps you make case studies, product requirements (PRDs) and slides that a reader can check. It is a skill for Claude, plus the design system behind it.
+Saka helps you make case studies, product requirements (PRDs), slides, resumes and portfolios that a reader can check. It is a skill for Claude, plus the design system behind it.
 
 Every chart needs a source, and every result says how sure you are: measured, estimated, observed or not measured.
 
 | Case study | PRD | Charts |
 |---|---|---|
 | ![First page of a case study](docs/case-study.png) | ![Requirements table of a PRD](docs/prd.png) | ![Line and bar charts](docs/charts.png) |
+
+| Resume | Portfolio |
+|---|---|
+| ![One-page resume of a made-up person](docs/resume.png) | ![First page of a portfolio with a table of projects](docs/portfolio.png) |
 
 ![A slide with a chart of six service scores](docs/slides.png)
 
@@ -23,6 +27,8 @@ The build stops when:
 - a result has no status
 - a requirement has no priority or no clear way to test it
 - an open question has no owner or deadline
+- a resume has a job without dates, or a table or picture that hiring software may skip
+- a portfolio project has no role, or a result without a status
 - a slide has text below 24px, runs off the edge or has a title that isn't a full point
 
 It can't tell whether a fact is true. That is still your job.
@@ -40,25 +46,34 @@ To build a document without Claude, you need Python 3 with Playwright and Chromi
 python3 saka-documents/scripts/build.py examples/case-study.html --out case-study.pdf
 ```
 
-For slides, add `--pptx` to get an editable PowerPoint file as well (needs `python-pptx`). Install the free font Plus Jakarta Sans so it looks the same.
+For slides, add `--pptx` to get an editable PowerPoint file as well (needs `python-pptx`).
+
+## The font
+
+Plus Jakarta Sans comes with Saka, so there is nothing to look for.
+
+- **PDF:** the font is inside the file. Nobody has to install anything.
+- **PowerPoint:** install the three files in `saka-documents/assets/fonts/install/` once on each computer that opens the file. Without them, PowerPoint uses another font.
+- **Google Slides:** already has the font.
 
 ## What's inside
 
 | Folder | What it holds |
 |---|---|
-| `saka-documents/` | The skill: instructions, three templates, the chart script and the checks |
+| `saka-documents/` | The skill: instructions, five templates, the chart script and the checks |
 | `design-system/` | Colors, type, spacing and 10 interface components, with light, dark and high-contrast themes |
-| `examples/` | A case study, a PRD, a slide deck and sample charts, as HTML and PDF |
+| `examples/` | A case study, a PRD, a slide deck, a resume, a portfolio and sample charts, as HTML and PDF |
 
 The component previews need the page around them that Claude's design system viewer provides, so opening one alone shows a blank page.
 
-The case study and PRD are about MarketLens, a prototype of mine. Its concept screen and the sample charts use made-up numbers, and they say so. The slide deck is a separate, anonymous example with made-up numbers.
+The case study and PRD are about MarketLens, a prototype of mine. Its concept screen and the sample charts use made-up numbers, and they say so. The slide deck is a separate, anonymous example with made-up numbers. The resume and portfolio belong to a made-up person.
 
 ## Limits
 
-- Three document types: case study, PRD and slides. Slides can be a PDF or an editable PowerPoint file.
+- Five document types: case study, PRD, slides, resume and portfolio. Slides can be a PDF or an editable PowerPoint file.
 - Three chart types: bar, horizontal bar and line. No negative values yet.
 - English and Indonesian labels.
+- The resume is one column of real text, and the build checks that a computer reads its headings in order. It has not been tested in a real hiring system.
 - Tested on a few of my own documents so far.
 
 ## How it was made
