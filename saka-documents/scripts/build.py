@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a Saka document: HTML -> PDF + page images, then check it.
-Usage: build.py my-doc.html --out My_Document.pdf [--max-pages N]"""
+Usage: build.py my-doc.html --out My_Document.pdf [--max-pages N] [--pptx]
+--pptx also writes an editable PowerPoint file (slides only)."""
 import argparse, base64, glob, json, re, shutil, subprocess, sys
 from html import unescape
 from pathlib import Path
@@ -13,6 +14,7 @@ REQUIRED = {"case-study": ["facts", "summary", "problem", "decisions", "solution
             "prd": ["facts", "summary", "problem", "users", "goals", "flow", "requirements", "metrics", "risks", "rollout", "questions"],
             "slides": ["summary", "decision"]}
 LIMIT = {"case-study": 4, "prd": 6, "slides": 12}
+DECK = []    # what Chromium measured, for the PowerPoint file
 LAYOUT = []  # problems Chromium measured on the slides
 
 def inline(html, slides=False):
@@ -70,6 +72,7 @@ def to_pdf(html, pdf):
             if browser is None: raise RuntimeError("no Chromium found")
             page = browser.new_page(); page.set_viewport_size({"width": 1920, "height": 1080}); page.set_content(html); page.evaluate("document.fonts.ready")
             LAYOUT.extend(page.evaluate(MEASURE))
+            if 'data-type="slides"' in html: import pptx_export; DECK.extend(page.evaluate(pptx_export.MEASURE))
             page.pdf(path=str(pdf), prefer_css_page_size=True, print_background=True, tagged=True); browser.close()
         return "Chromium"
     except Exception as e:
@@ -155,7 +158,7 @@ def check(raw, pdf, max_pages):
     return bad, warn
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("html"); a.add_argument("--out", required=True); a.add_argument("--max-pages", type=int)
+    a = argparse.ArgumentParser(); a.add_argument("html"); a.add_argument("--out", required=True); a.add_argument("--max-pages", type=int); a.add_argument("--pptx", action="store_true")
     a = a.parse_args(); raw = Path(a.html).read_text(encoding="utf-8"); pdf = Path(a.out)
     page, chart_bad = draw_charts(raw)
     kind = re.search(r'data-type="([^"]+)"', raw); slides = bool(kind) and kind.group(1) == "slides"
@@ -172,6 +175,13 @@ def main():
     if left and not any("placeholder" in b for b in bad): bad.append(f"{left} placeholder(s) not filled")
     bad = chart_bad + (LAYOUT if slides else []) + bad
     if slides and engine != "Chromium": warn.append("text size and overflow were not measured; look at every slide")
+    if a.pptx and not slides: bad.append("--pptx works for slides only")
+    elif a.pptx and not DECK: bad.append("--pptx needs Chromium")
+    elif a.pptx:
+        try:
+            import pptx_export; t = re.search(r"<title>(.*?)</title>", raw, re.S)
+            pptx_export.write(DECK, str(pdf.with_suffix(".pptx")), unescape(t.group(1)) if t else pdf.stem); print("PowerPoint:", pdf.with_suffix(".pptx"))
+        except ImportError as e: bad.append(f"--pptx needs python-pptx ({e.name} missing): pip install python-pptx")
     for w in warn: print("Check by eye:", w)
     for b in bad: print("FAILED:", b)
     print("Result:", "FAILED" if bad else "passed"); sys.exit(1 if bad else 0)
