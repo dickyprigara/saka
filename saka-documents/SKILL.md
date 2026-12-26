@@ -1,6 +1,6 @@
 ---
 name: saka-documents
-description: Make a case study, PRD (product requirements document), slide deck, resume or portfolio as a finished PDF in the Saka style (navy, clean, sourced). Use when the user asks for a case study, project write-up, PRD, product spec, slides, presentation, resume, CV or portfolio in this style, or anything "in Saka style", in English or Indonesian.
+description: Make a case study, PRD (product requirements document), slide deck, one-page report, resume or portfolio as a finished PDF in the Saka style (navy, clean, sourced). Use when the user asks for a case study, project write-up, PRD, product spec, slides, presentation, one-pager, short or monthly report, resume, CV or portfolio in this style, or anything "in Saka style", in English or Indonesian.
 ---
 
 # Saka documents
@@ -12,10 +12,11 @@ Saka documents help a busy reader see the point, check the facts and know what h
 | Case study | Showing past or current work | `templates/case-study.html` | `references/case-study.md` | 4 |
 | PRD | Agreeing what to build and why | `templates/prd.html` | `references/prd.md` | 6 |
 | Slides | Presenting a problem and getting a decision | `templates/slides.html` | `references/slides.md` | 12 |
+| One-page report | Giving a busy reader the conclusion, the numbers and the next step | `templates/one-pager.html` | `references/one-pager.md` | 1 |
 | Resume | Applying for a job; readable by hiring software | `templates/resume.html` | `references/resume.md` | 2 |
 | Portfolio | Showing several projects in one file | `templates/portfolio.html` | `references/portfolio.md` | 8 |
 
-Read only the guide for the type you make. If the request fits none of them (one-pager, report), say that it has no template yet. Offer to make it with `assets/saka.css` and the rules below, and don't pretend a template exists.
+Read only the guide for the type you make. If the request fits none of them (a letter, a long report), say that it has no template yet. Offer to make it with `assets/saka.css` and the rules below, and don't pretend a template exists.
 
 ## Steps
 
