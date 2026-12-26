@@ -1,6 +1,8 @@
 # Slides: a deck people can follow in the room and read later
 
-The output is a 16:9 PDF, plus a text file with the speaker notes. It is not an editable PowerPoint: say so if the user needs one.
+The output is a 16:9 PDF, plus a text file with the speaker notes. With `--pptx` you also get an editable PowerPoint file: text, tables, shapes and charts are real objects, and the notes are in the notes pane.
+
+Tell the user two things about the PowerPoint file: it needs the free font Plus Jakarta Sans installed to look the same (Google Slides already has it), and status labels become coloured text. If they change it in PowerPoint, the checks no longer apply.
 
 ## The order
 
