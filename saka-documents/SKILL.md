@@ -1,6 +1,6 @@
 ---
 name: saka-documents
-description: Make a case study, a PRD (product requirements document) or a slide deck as a finished PDF in the Saka style (navy, clean, sourced). Use when the user asks for a case study, portfolio piece, project write-up, PRD, product spec, feature requirements, slides or a presentation in this style, or anything "in Saka style", in English or Indonesian.
+description: Make a case study, PRD (product requirements document), slide deck, resume or portfolio as a finished PDF in the Saka style (navy, clean, sourced). Use when the user asks for a case study, project write-up, PRD, product spec, slides, presentation, resume, CV or portfolio in this style, or anything "in Saka style", in English or Indonesian.
 ---
 
 # Saka documents
@@ -12,6 +12,8 @@ Saka documents help a busy reader see the point, check the facts and know what h
 | Case study | Showing past or current work | `templates/case-study.html` | `references/case-study.md` | 4 |
 | PRD | Agreeing what to build and why | `templates/prd.html` | `references/prd.md` | 6 |
 | Slides | Presenting a problem and getting a decision | `templates/slides.html` | `references/slides.md` | 12 |
+| Resume | Applying for a job; readable by hiring software | `templates/resume.html` | `references/resume.md` | 2 |
+| Portfolio | Showing several projects in one file | `templates/portfolio.html` | `references/portfolio.md` | 8 |
 
 Read only the guide for the type you make. If the request fits none of them (one-pager, report), say that it has no template yet. Offer to make it with `assets/saka.css` and the rules below, and don't pretend a template exists.
 
@@ -30,7 +32,7 @@ Read only the guide for the type you make. If the request fits none of them (one
 
 - **Never invent** a number, result, quote, user or date. No "about 30% faster" without a measurement.
 - **Every number has a source** beside it: a link, a document name, or "example data".
-- **Every result has a status**: `Measured`, `Estimate`, `Observed` or `Not measured yet` (`Not measured` for finished work). `Observed` means the author saw it but has no figure to show. A target is not a result.
+- **Every result has a status**: `Measured`, `Estimate`, `Observed` or `Not measured yet` (`Not measured` for finished work). `Observed` means the author saw it but has no figure to show. A target is not a result. Portfolios add `Delivered` and `Proposed`. A resume has no labels, so say it in words: "(team estimate)".
 - **Say "I" only for what the author did.** Name the team's or an AI tool's part when it was theirs.
 - **Never write a requirement nobody asked for as if it were agreed.** Mark your own suggestions in the reply so the user can accept or drop them.
 - **Leave out what may be confidential**: employer data, client names, recruitment tests. If unsure, ask, and until then use a neutral description.
@@ -57,4 +59,4 @@ Read only the guide for the type you make. If the request fits none of them (one
 - `scripts/pptx_export.py`: writes the PowerPoint file from the measured slides.
 - `assets/saka.css`: colours, type and components. It follows the Saka design system; if Saka changes, update this file too.
 - `assets/saka-slides.css`: slide sizes and layouts, added on top of `saka.css`.
-- `assets/fonts/`: Plus Jakarta Sans and its licence (SIL Open Font License 1.1). Keep them together.
+- `assets/fonts/`: Plus Jakarta Sans and its licence (SIL Open Font License 1.1). Keep them together. PDFs carry the font inside. A PowerPoint file doesn't: when you deliver one, also give the user the three files in `assets/fonts/install/` and tell them to install these once.
