@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Build a Saka document: HTML -> PDF + page images, then check it.
-Usage: build.py my-doc.html --out My_Document.pdf [--max-pages N] [--pptx]
---pptx also writes an editable PowerPoint file (slides only)."""
+Usage: build.py my-doc.html --out My_Document.pdf [--max-pages N] [--pptx] [--docx] [--terms terms.txt]
+One-page reports and resumes are fitted to their page limit automatically.
+--pptx   also writes an editable PowerPoint file (slides only)
+--docx   also writes a plain Word file (resume only)
+--terms  compares a resume with the words of a job post, one term per line"""
 import argparse, base64, glob, json, re, shutil, subprocess, sys
 from html import unescape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import chart
+import ats, chart
 
 SKILL = Path(__file__).resolve().parent.parent
 REQUIRED = {"case-study": ["facts", "summary", "problem", "decisions", "solution", "results", "learned", "next", "sources"],
@@ -21,8 +24,9 @@ DECK = []    # what Chromium measured, for the PowerPoint file
 LAYOUT = []  # problems Chromium measured on the slides
 
 def inline(html, slides=False):
-    font = base64.b64encode((SKILL / "assets/fonts/PlusJakartaSans-Variable.woff2").read_bytes()).decode()
-    css = ('@font-face{font-family:"Plus Jakarta Sans";font-weight:200 800;src:url(data:font/woff2;base64,%s) format("woff2")}\n' % font
+    # one file per weight: a variable font ends up as shapes in the PDF, which hiring software may not read
+    face = lambda f, w: '@font-face{font-family:"Plus Jakarta Sans";font-weight:%s;src:url(data:font/ttf;base64,%s) format("truetype")}\n' % (w, base64.b64encode((SKILL / f"assets/fonts/install/PlusJakartaSans-{f}.ttf").read_bytes()).decode())
+    css = (face("Regular", 400) + face("SemiBold", 600) + face("Bold", 700)
            + (SKILL / "assets/saka.css").read_text()
            + ((SKILL / "assets/saka-slides.css").read_text() if slides else ""))
     out, n = re.subn(r'<link[^>]*href="saka\.css"[^>]*>', lambda m: "<style>" + css + "</style>", html)
@@ -63,6 +67,24 @@ MEASURE = """() => [...document.querySelectorAll('.slide')].flatMap((s, i) => {
   const b = s.querySelector('.body'); if (b && b.scrollHeight > b.clientHeight + 2) out.push(`slide ${n}: the content is taller than the slide`);
   return out;
 })"""
+
+FIT = {"one-pager": 3, "resume": 3}  # how many tighter layouts the type has; text never goes below 9pt
+
+def count_pages(pdf):
+    if not shutil.which("pdfinfo"): return 0
+    return int(re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True).stdout).group(1))
+
+def fit(html, pdf, kind, limit):
+    """Use the roomiest layout that stays inside the page limit."""
+    for level in range(FIT.get(kind, 0) + 1):
+        engine = to_pdf(html.replace("<html ", f'<html class="fit-{level}" ', 1), pdf)
+        if count_pages(pdf) <= limit: break
+    return engine, level
+
+def keep_words_whole(html):
+    """A line break after a hyphen makes software read "cross-functional" as "crossfunctional"."""
+    head, sep, body = html.partition("<body")
+    return head + sep + re.sub(r"(>)([^<]+)", lambda m: m.group(1) + re.sub(r"\w+(?:[-/]\w+)+", r'<span class="nb">\g<0></span>', m.group(2)), body)
 
 def to_pdf(html, pdf):
     try:
@@ -130,24 +152,20 @@ def check_resume(body, pdf, warn):
     if not jobs: bad.append("experience: no jobs found")
     for j in jobs:
         t = re.search(r"<h3>(.*?)</h3>", j, re.S); name = plain(t.group(1)) if t else "a job"
-        d = re.search(r'class="dates">(.*?)</p>', j, re.S)
-        if not d or not re.search(r"(19|20)\d\d", d.group(1)): bad.append(f"{name}: no dates")
-        if not re.search(r'class="org">\s*[^<\s]', j): bad.append(f"{name}: no company")
+        d = re.search(r'class="dates">(.*?)</', j, re.S)
+        if not d or not re.search(r"(19|20)\d\d", d.group(1)): bad.append(f"{name}: when was this? Add the dates")
+        if not re.search(r'class="org">\s*[^<\s]', j): bad.append(f"{name}: where was this? Add the company")
         if "<li>" not in j: bad.append(f"{name}: says nothing about the work")
     for li in map(plain, re.findall(r"<li>(.*?)</li>", body, re.S)):
         n = len(li.split())
         if n > 35: warn.append(f"long bullet ({n} words): {li[:50]}...")
-        if re.search(r"\d\s?%", li) and not re.search(r"→|\bfrom\b|\bdari\b|\btarget\b|estimate|perkiraan", li, re.I): warn.append(f"a percentage of what? {li[:60]}...")
+        if re.search(r"\d\s?%", li) and not re.search(r"\bfrom\b|\d to \d|\bdari\b|\btarget\b|estimate|perkiraan", li, re.I): warn.append(f"a percentage of what? {li[:60]}...")
     text = plain(body)
     for m in re.finditer(r"date of birth|marital status|religion|tanggal lahir|status pernikahan|\bagama\b|\bNIK\b", text, re.I): warn.append(f'private detail, leave it out: "{m.group(0)}"')
     for m in re.finditer(r"results[- ]oriented|passionate|hard[- ]working|team player|detail[- ]oriented|go-getter", text, re.I): warn.append(f'says nothing a reader can check: "{m.group(0)}"')
-    if shutil.which("pdftotext"):  # does software read the headings in order?
-        read = " ".join(subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True).stdout.split()); at = 0
-        for h in map(plain, re.findall(r"<h[12]>(.*?)</h[12]>", body, re.S)):
-            i = read.find(h, at)
-            if i < 0: bad.append(f'software can\'t read "{h}" in its place'); break
-            at = i + len(h)
-    return bad
+    short = ats.short_forms(body)
+    if short: warn.append("short forms never written out: " + ", ".join(short) + ". Write out the ones the job post writes out")
+    return bad + ats.check(body, pdf, warn)
 
 def check_portfolio(body, warn):
     bad = []; items = re.findall(r'<article class="project">.*?</article>', body, re.S)
@@ -173,19 +191,18 @@ def check_one_pager(body, warn):
     t = re.search(r"<h1>(.*?)</h1>", body, re.S)
     if not t or len(plain(t.group(1)).split()) < 4: bad.append("the title must state the conclusion as a sentence")
     n = len(plain(re.sub(r"<(head|svg).*?</\1>", "", body, flags=re.S)).split())
-    if n > 380: bad.append(f"{n} words; a one-page report holds about 320")
-    elif n > 330 or n < 150: warn.append(f"{n} words, aim for 220 to 320")
+    if n > 330 or n < 150: warn.append(f"{n} words, aim for 220 to 320")
     sec = lambda k: (re.search(r'data-section="%s".*?</section>' % k, body, re.S) or [""])[0]
     keys = re.split(r'<div class="key">', sec("numbers"))[1:]
     if not 2 <= len(keys) <= 4: bad.append(f"numbers: {len(keys)} found, use two to four")
     for k in keys:
         name = plain((re.search(r"<b>(.*?)</b>", k, re.S) or ["", ""])[1])
-        if not re.search(r'class="status[^>]*>\s*\w', k) and not re.search(r'class="source">.*?(href=|xample data|ata contoh)', k, re.S): bad.append(f'number "{name}": no status and no linked source')
+        if not re.search(r'class="status[^>]*>\s*\w', k) and not re.search(r'class="source">.*?(href=|xample data|ata contoh)', k, re.S): bad.append(f'number "{name}": where does it come from? Add a link, or a label such as Measured or Estimate')
     if len(re.findall("data-saka-spec", body)) > 1: bad.append("two charts; use one")
     rows = re.findall(r"<tr>(\s*<td.*?)</tr>", sec("actions"), re.S)
     if not rows: bad.append("actions: none found")
     elif len(rows) > 3: warn.append(f"{len(rows)} actions: which three matter most?")
-    if any(not plain(c) for r in rows for c in re.findall(r"<td.*?</td>", r, re.S)): bad.append("an action has no owner or no way to see it is done")
+    if any(not plain(c) for r in rows for c in re.findall(r"<td.*?</td>", r, re.S)): bad.append("an action has an empty cell: who does it, and how do we know it is done? If nobody knows yet, write \"To be decided\"")
     return bad
 
 def check(raw, pdf, max_pages):
@@ -209,6 +226,10 @@ def check(raw, pdf, max_pages):
     bad += check_prd(body, warn) if kind and kind.group(1) == "prd" else []
     bad += check_resume(body, pdf, warn) if kind and kind.group(1) == "resume" else []
     bad += check_portfolio(body, warn) if kind and kind.group(1) == "portfolio" else []
+    if kind and kind.group(1) == "portfolio":
+        for who, t in ats.readings(pdf).items():
+            lost = ats.lost_words(body, t)
+            if lost: bad.append(f"{who} can't find {len(lost)} word(s): {', '.join(lost[:6])}")
     bad += check_one_pager(body, warn) if kind and kind.group(1) == "one-pager" else []
     slides = bool(kind) and kind.group(1) == "slides"
     bad += check_slides(body, warn) if slides else []
@@ -222,7 +243,9 @@ def check(raw, pdf, max_pages):
     if shutil.which("pdfinfo"):
         info = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True).stdout
         n = int(re.search(r"Pages:\s+(\d+)", info).group(1)); print("Pages:", n)
-        if n > max_pages: bad.append(f"{n} pages, limit {max_pages}: cut words")
+        if n > max_pages:
+            over = len(subprocess.run(["pdftotext", "-f", str(max_pages + 1), str(pdf), "-"], capture_output=True, text=True).stdout.split())
+            bad.append(f"{n} pages, limit {max_pages}: cut about {over + 10} words" + (", even in the tightest layout" if kind and kind.group(1) in FIT else ""))
         fonts = subprocess.run(["pdffonts", str(pdf)], capture_output=True, text=True).stdout
         if "Jakarta" not in fonts: bad.append("Plus Jakarta Sans is not in the PDF")
         for i in range(1, n + 1):
@@ -232,11 +255,14 @@ def check(raw, pdf, max_pages):
     return bad, warn
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("html"); a.add_argument("--out", required=True); a.add_argument("--max-pages", type=int); a.add_argument("--pptx", action="store_true")
+    a = argparse.ArgumentParser(); a.add_argument("html"); a.add_argument("--out", required=True); a.add_argument("--max-pages", type=int); a.add_argument("--pptx", action="store_true"); a.add_argument("--docx", action="store_true"); a.add_argument("--terms")
     a = a.parse_args(); raw = Path(a.html).read_text(encoding="utf-8"); pdf = Path(a.out)
     page, chart_bad = draw_charts(raw)
     kind = re.search(r'data-type="([^"]+)"', raw); slides = bool(kind) and kind.group(1) == "slides"
-    print("Engine:", engine := to_pdf(inline(page, slides), pdf))
+    name = kind.group(1) if kind else ""; limit = a.max_pages or LIMIT.get(name, 4)
+    engine, level = fit(inline(keep_words_whole(page) if name in ("resume", "portfolio") else page, slides), pdf, name, limit)
+    print("Engine:", engine)
+    if name in FIT: print("Layout:", ["normal", "tighter spacing", "slightly smaller text", "tightest (text still 9pt or more)"][level])
     if slides:
         notes = [unescape(re.sub(r"<[^>]+>", "", n)).strip() for n in re.findall(r'<aside class="notes">(.*?)</aside>', page, re.S)]
         out = pdf.with_name(pdf.stem + "-notes.txt"); out.write_text("\n\n".join(f"Slide {i}\n{n}" for i, n in enumerate(notes, 1)) + "\n", encoding="utf-8"); print("Notes:", out)
@@ -244,7 +270,7 @@ def main():
         for old in pdf.parent.glob(pdf.stem + "-page-*.png"): old.unlink()
         subprocess.run(["pdftoppm", "-r", "48" if slides else "80", "-png", str(pdf), str(pdf.with_suffix("")) + "-page"], check=True)
         print("Look at:", *sorted(str(p) for p in pdf.parent.glob(pdf.stem + "-page-*.png")), sep="\n  ")
-    bad, warn = check(page, pdf, a.max_pages or LIMIT.get(kind.group(1) if kind else "", 4))
+    bad, warn = check(page, pdf, limit)
     left = len(re.findall(r"\[\[.*?\]\]", raw))
     if left and not any("placeholder" in b for b in bad): bad.append(f"{left} placeholder(s) not filled")
     bad = chart_bad + (LAYOUT if slides else []) + bad
@@ -256,6 +282,19 @@ def main():
             import pptx_export; t = re.search(r"<title>(.*?)</title>", raw, re.S)
             pptx_export.write(DECK, str(pdf.with_suffix(".pptx")), unescape(t.group(1)) if t else pdf.stem); print("PowerPoint:", pdf.with_suffix(".pptx"), "\nInstall the font once on each computer that opens it:", SKILL / "assets/fonts/install")
         except ImportError as e: bad.append(f"--pptx needs python-pptx ({e.name} missing): pip install python-pptx")
+    if a.docx and name != "resume": bad.append("--docx works for resumes only")
+    elif a.docx:
+        try:
+            t = re.search(r"<title>(.*?)</title>", raw, re.S); word = pdf.with_suffix(".docx")
+            lost = ats.docx(raw, str(word), unescape(t.group(1)) if t else pdf.stem); print("Word:", word)
+            if lost: bad.append(f"the Word file misses: {', '.join(lost[:6])}")
+        except ImportError as e: bad.append(f"--docx needs python-docx ({e.name} missing): pip install python-docx")
+    if name == "resume":
+        for t in list(ats.readings(pdf).values())[:1]: txt = pdf.with_name(pdf.stem + "-as-software-reads-it.txt"); txt.write_text(t, encoding="utf-8"); print("Software reads:", txt)
+    if a.terms:
+        found, missing = ats.match(raw, Path(a.terms).read_text(encoding="utf-8").splitlines())
+        print(f"Job post words found: {len(found)} of {len(found) + len(missing)}")
+        if missing: print("Not in the resume (add only what is true):", ", ".join(missing))
     for w in warn: print("Check by eye:", w)
     for b in bad: print("FAILED:", b)
     print("Result:", "FAILED" if bad else "passed"); sys.exit(1 if bad else 0)
