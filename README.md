@@ -40,6 +40,8 @@ To build a document without Claude, you need Python 3 with Playwright and Chromi
 python3 saka-documents/scripts/build.py examples/case-study.html --out case-study.pdf
 ```
 
+For slides, add `--pptx` to get an editable PowerPoint file as well (needs `python-pptx`). Install the free font Plus Jakarta Sans so it looks the same.
+
 ## What's inside
 
 | Folder | What it holds |
@@ -54,7 +56,7 @@ The case study and PRD are about MarketLens, a prototype of mine. Its concept sc
 
 ## Limits
 
-- Three document types: case study, PRD and slides. Slides are a PDF, not an editable PowerPoint.
+- Three document types: case study, PRD and slides. Slides can be a PDF or an editable PowerPoint file.
 - Three chart types: bar, horizontal bar and line. No negative values yet.
 - English and Indonesian labels.
 - Tested on a few of my own documents so far.
