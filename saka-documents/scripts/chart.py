@@ -8,7 +8,7 @@ Alone:  python3 chart.py spec.json -o chart.svg
 Spec
   type      "hbar" | "bar" | "line"
   title     the insight as a sentence (required)
-  source    "text" or [{"text": "...", "url": "..."}] (required)
+  source    "text" or [{"text": "...", "url": "..."}] (if it is missing, the chart says "No source given")
   items     hbar: [{"label": "A", "value": 3}, ...]
   categories, series   bar and line: ["Jul", ...], [{"name": "Price", "values": [...]}]
   focus     label, category or series name to show in orange (optional, one only)
@@ -24,7 +24,7 @@ NAVY, ORANGE, GREY, TEAL = "#1b3a6b", "#c2600a", "#667386", "#2a8c82"
 FONT = "'Plus Jakarta Sans',Arial,sans-serif"
 S = 9.5  # type size in points
 WIDTHS = {"full": 493, "half": 236, "slide": 340}  # slide: scaled up to about 1000px, so type stays above 24px
-WORDS = {"en": {"source": "Source", "zero": "The axis doesn’t start at zero."}, "id": {"source": "Sumber", "zero": "Sumbu tidak dimulai dari nol."}}
+WORDS = {"en": {"source": "Source", "zero": "The axis doesn’t start at zero.", "none": "No source given"}, "id": {"source": "Sumber", "zero": "Sumbu tidak dimulai dari nol.", "none": "Sumber belum ada"}}
 
 class ChartError(ValueError): pass
 
@@ -40,7 +40,7 @@ def check(c):
     need(kind in ("hbar", "bar", "line"), f"unknown type {kind!r}: use hbar, bar or line")
     need(str(c.get("title", "")).strip(), "no title: say what the chart shows as a sentence")
     src = c.get("source")
-    need(src and (isinstance(src, str) or all(isinstance(s, dict) and s.get("text") for s in src)), 'no source: name it, or write "Example data"')
+    need(not src or isinstance(src, str) or all(isinstance(s, dict) and s.get("text") for s in src), 'the source must be text, or a list with "text" and "url"')
     need(c.get("lang", "en") in WORDS, "lang must be en or id")
     need(c.get("size", "full") in WIDTHS, f"size must be one of: {', '.join(WIDTHS)}")
     need(c.get("decimals", 0) in (0, 1, 2, 3), "decimals must be 0 to 3")
@@ -163,10 +163,10 @@ def svg(c):
 
 def figure(c):
     """Title, drawing and source line, ready for a document."""
-    drawing = svg(c); w = WORDS[c.get("lang", "en")]; src = c["source"]
+    drawing = svg(c); w = WORDS[c.get("lang", "en")]; src = c.get("source") or w["none"]
     link = lambda s: f'<a href="{escape(s["url"], quote=True)}">{escape(s["text"])}</a>' if s.get("url") else escape(s["text"])
     text = escape(src) if isinstance(src, str) else ", ".join(map(link, src))
-    if not re.match(r"(example data|data contoh)", re.sub(r"<[^>]+>", "", text), re.I): text = f'{w["source"]}: {text}'
+    if not re.match(r"(example data|data contoh|no source given|sumber belum ada)", re.sub(r"<[^>]+>", "", text), re.I): text = f'{w["source"]}: {text}'
     note = " ".join(x for x in (escape(c.get("note", "")), w["zero"] if c.get("zero") is False else "") if x)
     title = f'<p class="chart-title">{escape(c["title"])}</p>' if c.get("show_title", True) else ""
     return f'<div class="chart" data-figure>{title}{drawing}</div><p class="source">{note + " " if note else ""}{text.rstrip(".")}.</p>'

@@ -21,6 +21,7 @@ REQUIRED = {"case-study": ["facts", "summary", "problem", "decisions", "solution
             "one-pager": ["header", "answer", "numbers", "evidence", "actions", "unknowns"]}
 LIMIT = {"case-study": 4, "prd": 6, "slides": 12, "resume": 2, "portfolio": 8, "one-pager": 1}
 DECK = []    # what Chromium measured, for the PowerPoint file
+ASK = []     # facts only the user can give; the document is still built and shows the gap
 LAYOUT = []  # problems Chromium measured on the slides
 
 def inline(html, slides=False):
@@ -33,11 +34,48 @@ def inline(html, slides=False):
     if not n: sys.exit('Error: keep <link rel="stylesheet" href="saka.css"> in the document head.')
     return out
 
+GAP = {"en": {"source": "No source given", "status": "No status given", "owner": "No owner yet", "cell": "Not set yet"},
+       "id": {"source": "Sumber belum ada", "status": "Status belum ada", "owner": "Belum ada penanggung jawab", "cell": "Belum ditentukan"}}
+
+def plain(html): return " ".join(unescape(re.sub(r"<[^>]+>", " ", html)).split())
+
+def fill_gaps(raw):
+    """A missing source, status or owner doesn't stop the build: note a question and show the gap in the document."""
+    word = GAP["id" if re.search(r'<html[^>]*lang="id"', raw) else "en"]; tag = lambda k: f'<span class="status">{word[k]}</span>'
+    def key(m):
+        k = m.group(0)
+        if re.search(r'class="status[^>]*>\s*\w', k) or re.search(r'class="source">\s*(<a |[^<\s])', k): return k
+        ASK.append(f'Where does the number "{plain(re.search(r"<b>(.*?)</b>", k, re.S).group(1))}" come from?')
+        return re.sub(r'<p class="source">\s*</p>', "", k)[:-6] + f'<p class="source">{word["source"]}</p></div>'
+    raw = re.sub(r'<div class="key">.*?</div>', key, raw, flags=re.S)
+    def outcomes(m):
+        def li(x):
+            if 'class="status' in x.group(0): return x.group(0)
+            ASK.append(f'How do you know this result: "{plain(x.group(1))[:60]}"? (measured, estimated, seen, made, or not known)')
+            return f"<li>{x.group(1)}{tag('status')}</li>"
+        return re.sub(r"<li>(.*?)</li>", li, m.group(0), flags=re.S)
+    raw = re.sub(r'<ul class="outcomes">.*?</ul>', outcomes, raw, flags=re.S)
+    def table(m):
+        sec = m.group(0); name = m.group(1); heads = [plain(h) for h in re.findall(r"<th[^>]*>(.*?)</th>", sec, re.S)]
+        def row(r):
+            cells = re.findall(r"<td[^>]*>.*?</td>", r.group(0), re.S); out = r.group(0)
+            for i, c in enumerate(cells):
+                if plain(c): continue
+                h = heads[i] if i < len(heads) else "this"
+                kind = "status" if h.lower() == "status" else "owner" if h.lower() in ("owner", "penanggung jawab") else "source" if h.lower() in ("source", "sumber") else "cell"
+                ASK.append((f'Who will take care of "{plain(cells[0])[:80]}"?' if kind == "owner" else f'{h}: what should it say for "{plain(cells[0])[:80]}"?')); out = out.replace(c, re.sub(r"(<td[^>]*>).*", lambda q: q.group(1), c, flags=re.S) + tag(kind) + "</td>", 1)
+            return out
+        return re.sub(r"<tr[^>]*>\s*<td.*?</tr>", row, sec, flags=re.S)
+    return re.sub(r'<section[^>]*data-section="(actions|questions|results|metrics|requirements|risks)".*?</section>', table, raw, flags=re.S)
+
 def draw_charts(raw):
     """Replace every chart spec with its drawing. Returns the page and any problems."""
     bad = []
     def one(m):
-        try: return chart.figure(json.loads(m.group(1)))
+        try:
+            spec = json.loads(m.group(1)); drawn = chart.figure(spec)
+            if not spec.get("source"): ASK.append(f'Where do the numbers in the chart "{spec.get("title", "")}" come from?')
+            return drawn
         except json.JSONDecodeError as e: bad.append(f"chart: the JSON can't be read ({e.msg}, line {e.lineno})")
         except chart.ChartError as e: bad.append(f"chart: {e}")
         return "<p>[chart not drawn]</p>"
@@ -113,9 +151,9 @@ def check_prd(body, warn):
     sec = re.search(r'data-section="requirements".*?</section>', body, re.S)
     for rid, row in re.findall(r'<tr data-req="([^"]*)">(.*?)</tr>', sec.group(0) if sec else "", re.S):
         ids.append(rid)
-        if not re.search(r'class="prio', row): bad.append(f"{rid}: no priority")
+        if not re.search(r'class="prio', row): ASK.append(f"{rid}: how important is it? Must, Should or Could")
         acc = re.search(r'<td class="accept">(.*?)</td>', row, re.S)
-        if not acc or len(re.sub(r"<[^>]+>", "", acc.group(1)).split()) < 4: bad.append(f"{rid}: no clear way to test it")
+        if not acc or len(re.sub(r"<[^>]+>", "", acc.group(1)).split()) < 4: ASK.append(f"{rid}: how can someone test that it works?")
         must += 'prio must' in row
     if not ids: bad.append("no requirements found")
     if len(ids) != len(set(ids)): bad.append("two requirements share an ID")
@@ -123,8 +161,6 @@ def check_prd(body, warn):
     goals = re.search(r'data-section="goals".*?</section>', body, re.S)
     if goals and "data-nongoals" not in goals.group(0): bad.append("goals: say what this version will not do")
     qs = re.search(r'data-section="questions".*?</section>', body, re.S)
-    for row in re.findall(r"<tr>(\s*<td.*?)</tr>", qs.group(0) if qs else "", re.S):
-        if any(not re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<td.*?</td>", row, re.S)): bad.append("an open question has no owner or deadline")
     for m in re.finditer(r"\b(user-friendly|intuitive|fast|easy to use|simple)\b", unescape(re.sub(r"<[^>]+>", " ", sec.group(0) if sec else "")), re.I):
         warn.append(f'requirement uses a word nobody can test: "{m.group(0)}"')
     return bad
@@ -139,10 +175,8 @@ def check_slides(body, warn):
         if words > 90: bad.append(f"slide {i}: {words} words; move detail to the notes")
         elif words > 65: warn.append(f"slide {i}: {words} words, aim for about 60")
         if len(re.findall(r"data-saka-spec", s)) > 1: bad.append(f"slide {i}: two charts; use one per slide")
-        if 'class="numbers"' in s and 'class="source"' not in s: bad.append(f"slide {i}: big numbers without a source")
+        if 'class="numbers"' in s and 'class="source"' not in s: ASK.append(f"Slide {i}: where do the big numbers come from?")
     return bad
-
-def plain(html): return " ".join(unescape(re.sub(r"<[^>]+>", " ", html)).split())
 
 def check_resume(body, pdf, warn):
     bad = []
@@ -153,8 +187,8 @@ def check_resume(body, pdf, warn):
     for j in jobs:
         t = re.search(r"<h3>(.*?)</h3>", j, re.S); name = plain(t.group(1)) if t else "a job"
         d = re.search(r'class="dates">(.*?)</', j, re.S)
-        if not d or not re.search(r"(19|20)\d\d", d.group(1)): bad.append(f"{name}: when was this? Add the dates")
-        if not re.search(r'class="org">\s*[^<\s]', j): bad.append(f"{name}: where was this? Add the company")
+        if not d or not re.search(r"(19|20)\d\d", d.group(1)): ASK.append(f"{name}: from which month to which month?")
+        if not re.search(r'class="org">\s*[^<\s]', j): ASK.append(f"{name}: at which company?")
         if "<li>" not in j: bad.append(f"{name}: says nothing about the work")
     for li in map(plain, re.findall(r"<li>(.*?)</li>", body, re.S)):
         n = len(li.split())
@@ -168,18 +202,15 @@ def check_resume(body, pdf, warn):
     return bad + ats.check(body, pdf, warn)
 
 def check_portfolio(body, warn):
-    bad = []; items = re.findall(r'<article class="project">.*?</article>', body, re.S)
+    bad = []; items = re.findall(r'<article class="project"[^>]*>.*?</article>', body, re.S)
     if not items: return ["no projects found"]
     for i, a in enumerate(items, 1):
         t = re.search(r"<h2>(.*?)</h2>", a, re.S); name = plain(t.group(1))[:40] if t else f"project {i}"
         meta = re.search(r'class="meta">(.*?)</p>', a, re.S)
-        if not meta or not re.search(r"(19|20)\d\d", meta.group(1)): bad.append(f"{name}: no date")
-        if not meta or plain(meta.group(1)).count("•") < 2: bad.append(f"{name}: give the context, your role and the date")
+        if not meta or not re.search(r"(19|20)\d\d", meta.group(1)): ASK.append(f"{name}: when was this?")
+        if not meta or plain(meta.group(1)).count("•") < 2: ASK.append(f"{name}: where was it, what was your role and when?")
         for part in ("problem", "did", "result"):
             if f'data-part="{part}"' not in a: bad.append(f"{name}: {part} is missing")
-        res = re.search(r'data-part="result".*?</ul>', a, re.S)
-        for li in re.findall(r"<li>(.*?)</li>", res.group(0) if res else "", re.S):
-            if 'class="status' not in li: bad.append(f"{name}: a result has no status: {plain(li)[:40]}")
     ov = re.search(r'data-section="overview".*?</section>', body, re.S)
     rows = len(re.findall(r"<tr>\s*<td", ov.group(0))) if ov else 0
     if rows != len(items): bad.append(f"overview: {rows} row(s) for {len(items)} project(s)")
@@ -195,14 +226,10 @@ def check_one_pager(body, warn):
     sec = lambda k: (re.search(r'data-section="%s".*?</section>' % k, body, re.S) or [""])[0]
     keys = re.split(r'<div class="key">', sec("numbers"))[1:]
     if not 2 <= len(keys) <= 4: bad.append(f"numbers: {len(keys)} found, use two to four")
-    for k in keys:
-        name = plain((re.search(r"<b>(.*?)</b>", k, re.S) or ["", ""])[1])
-        if not re.search(r'class="status[^>]*>\s*\w', k) and not re.search(r'class="source">.*?(href=|xample data|ata contoh)', k, re.S): bad.append(f'number "{name}": where does it come from? Add a link, or a label such as Measured or Estimate')
     if len(re.findall("data-saka-spec", body)) > 1: bad.append("two charts; use one")
     rows = re.findall(r"<tr>(\s*<td.*?)</tr>", sec("actions"), re.S)
     if not rows: bad.append("actions: none found")
     elif len(rows) > 3: warn.append(f"{len(rows)} actions: which three matter most?")
-    if any(not plain(c) for r in rows for c in re.findall(r"<td.*?</td>", r, re.S)): bad.append("an action has an empty cell: who does it, and how do we know it is done? If nobody knows yet, write \"To be decided\"")
     return bad
 
 def check(raw, pdf, max_pages):
@@ -217,12 +244,12 @@ def check(raw, pdf, max_pages):
     # each chart or marked figure is followed by its source
     for m in re.finditer(r"data-figure", body):
         nxt = body.find('class="source"', m.end()); stop = body.find("</section>", m.end())
-        if nxt < 0 or (stop >= 0 and nxt > stop): bad.append("a chart or figure has no source line")
+        if nxt < 0 or (stop >= 0 and nxt > stop): ASK.append("Where does the picture or figure come from?")
     for name in ("results", "metrics"):
         res = re.search(r'data-section="%s".*?</section>' % name, body, re.S)
         if not res: continue
         rows = len(re.findall(r"<tr>\s*<td", res.group(0))); st = len(re.findall(r'class="status', res.group(0)))
-        if rows != st: bad.append(f"{name}: {rows} row(s) but {st} status label(s)")
+        if rows != st: ASK.append(f"{name}: how sure are you of each result? {rows - st} row(s) have no status")
     bad += check_prd(body, warn) if kind and kind.group(1) == "prd" else []
     bad += check_resume(body, pdf, warn) if kind and kind.group(1) == "resume" else []
     bad += check_portfolio(body, warn) if kind and kind.group(1) == "portfolio" else []
@@ -257,7 +284,7 @@ def check(raw, pdf, max_pages):
 def main():
     a = argparse.ArgumentParser(); a.add_argument("html"); a.add_argument("--out", required=True); a.add_argument("--max-pages", type=int); a.add_argument("--pptx", action="store_true"); a.add_argument("--docx", action="store_true"); a.add_argument("--terms")
     a = a.parse_args(); raw = Path(a.html).read_text(encoding="utf-8"); pdf = Path(a.out)
-    page, chart_bad = draw_charts(raw)
+    page, chart_bad = draw_charts(fill_gaps(raw))
     kind = re.search(r'data-type="([^"]+)"', raw); slides = bool(kind) and kind.group(1) == "slides"
     name = kind.group(1) if kind else ""; limit = a.max_pages or LIMIT.get(name, 4)
     engine, level = fit(inline(keep_words_whole(page) if name in ("resume", "portfolio") else page, slides), pdf, name, limit)
@@ -296,7 +323,8 @@ def main():
         print(f"Job post words found: {len(found)} of {len(found) + len(missing)}")
         if missing: print("Not in the resume (add only what is true):", ", ".join(missing))
     for w in warn: print("Check by eye:", w)
+    for q in dict.fromkeys(ASK): print("ASK THE USER:", q)
     for b in bad: print("FAILED:", b)
-    print("Result:", "FAILED" if bad else "passed"); sys.exit(1 if bad else 0)
+    print("Result:", "FAILED" if bad else f"built, {len(dict.fromkeys(ASK))} question(s) for the user" if ASK else "passed"); sys.exit(1 if bad else 0)
 
 if __name__ == "__main__": main()
