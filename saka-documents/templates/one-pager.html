@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>[[Topic]] report</title><link rel="stylesheet" href="saka.css"></head>
+<body data-type="one-pager">
+<!-- Replace every [[...]]. One page, always. Headings are full sentences that state the point. -->
+<div class="bar-top"></div>
+<header data-section="header"><p class="kind">[[Report name]]</p>
+<h1>[[The conclusion as a sentence]]</h1>
+<p class="byline">For [[reader]] • By [[name]] • [[Date or period]]</p></header>
+<div class="notice" data-section="answer"><h3>In short</h3><p>[[What is going on, what it means and what you ask the reader to do. Three sentences at most]]</p></div>
+
+<!-- Two to four numbers. Each one shows a status label or a linked source. -->
+<section data-section="numbers"><h2>[[What the numbers say together]]</h2>
+<div class="keys">
+<div class="key"><b>[[00]]</b><p>[[What it counts, compared with what]]</p><p class="source">[[Source]]</p></div>
+<div class="key"><b>[[00]]</b><p>[[What it counts]]</p><span class="status">Not measured yet</span></div>
+</div></section>
+
+<section data-section="evidence"><h2>[[What we found]]</h2>
+<!-- No chart? Delete the script and the "split" wrapper. -->
+<div class="split"><div>
+<script type="application/json" data-chart>
+{"type": "hbar", "size": "half", "title": "[[The insight]]", "items": [{"label": "[[Label]]", "value": 1}, {"label": "[[Label 2]]", "value": 2}], "focus": "[[Label 2]]", "source": "[[Source]]"}
+</script></div>
+<ul class="finds"><li><b>[[Finding]]</b>[[Why it matters, in one or two sentences]]</li></ul></div></section>
+
+<section data-section="actions"><h2>[[What should happen now]]</h2>
+<table><tr><th>Action</th><th style="width:24%">Owner</th><th style="width:34%">Done when</th></tr>
+<tr><td><b>[[Action]]</b></td><td>[[Name or role]]</td><td>[[Date, or something you can check]]</td></tr></table></section>
+
+<section data-section="unknowns"><h2>What we don’t know yet</h2><p>[[The gap that could change the conclusion]]</p></section>
+</body></html>
