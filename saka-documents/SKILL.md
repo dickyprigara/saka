@@ -29,13 +29,14 @@ Read only the guide for the type you make. If the request fits none of them (a l
 7. **Look at every PNG.** Fix cut-off text, a heading alone at the bottom, a mostly empty last page, or a short table split across pages (only the PRD requirements table may continue on the next page). Build again.
 8. **Fix what the build reports yourself; never hand the user a failed build.**
    - "Cut about N words": you cut them. Drop background first, then repeated points, then the weakest finding or oldest detail. Keep the conclusion, bad news, sources, limits and anything that is needed to act safely. Say in the reply what you cut.
-   - A number without a source, or an action without an owner: ask the user once. If they don't know, label the number `Estimate` (with who estimated it) or `Not measured yet`, and write "To be decided" for the owner.
+   - "ASK THE USER": a source, status, owner, date or test is missing. The build still works and shows the gap ("No source given", "No owner yet"). Ask the user all the questions together, once, in plain words. Put in the answers and build again. If they don't know, or don't answer, deliver it with the gaps showing and list them in the reply. Never refuse, never fill a gap with a guess, never hide it.
+   - A number that was only the user's own guess is not a result. Offer to leave it out, or label it `Estimate` with "my own guess".
 9. **Deliver the PDF.** In the reply, list the facts the user should confirm, above all anything about their personal role or decisions.
 
 ## Rules that never bend
 
 - **Never invent** a number, result, quote, user or date. No "about 30% faster" without a measurement.
-- **Every number has a source** beside it: a link, a document name, or "example data".
+- **Every number shows its source**: a link, a document name, "example data", or "No source given" when the user can't name one.
 - **Every result has a status**: `Measured`, `Estimate`, `Observed` or `Not measured yet` (`Not measured` for finished work). `Observed` means the author saw it but has no figure to show. A target is not a result. Portfolios add `Delivered` and `Proposed`. A resume has no labels, so say it in words: "(team estimate)".
 - **Say "I" only for what the author did.** Name the team's or an AI tool's part when it was theirs.
 - **Never write a requirement nobody asked for as if it were agreed.** Mark your own suggestions in the reply so the user can accept or drop them.
