@@ -47,7 +47,7 @@ table.long{break-inside:auto}table.long tr{break-inside:avoid}table.long thead{d
 .sources{padding-left:14pt;margin:0;font-size:9pt;line-height:1.5}.sources li{margin-bottom:2pt}
 /* resume: one column, so hiring software reads it in order */
 @page resume{margin:14mm 17mm 14mm;@bottom-right{content:none}}@page resume-tight{margin:10mm 14mm 10mm;@bottom-right{content:none}}
-body[data-type="resume"]{page:resume;font-size:10pt;line-height:1.45;word-spacing:0;font-variant-ligatures:none}body[data-type="resume"] .bar-top{margin-bottom:12pt}
+body[data-type="resume"]{page:resume;font-size:10pt;line-height:1.45;word-spacing:.06em;font-variant-ligatures:none}body[data-type="resume"] .bar-top{margin-bottom:12pt}
 body[data-type="resume"] h1,body[data-type="portfolio"] h1{margin:0 0 2pt}body[data-type="resume"] :is(h1,h2,h3){letter-spacing:0}.nb,.dates{white-space:nowrap}
 .headline{font-size:11pt;font-weight:600;line-height:1.4;margin:0 0 3pt}.contact{color:var(--text2);font-size:9pt;margin:0}
 body[data-type="resume"] section{margin-top:12pt}body[data-type="portfolio"] .lead{margin:4pt 0 6pt}
