@@ -14,8 +14,9 @@ REQUIRED = {"case-study": ["facts", "summary", "problem", "decisions", "solution
             "prd": ["facts", "summary", "problem", "users", "goals", "flow", "requirements", "metrics", "risks", "rollout", "questions"],
             "slides": ["summary", "decision"],
             "resume": ["contact", "summary", "experience", "skills", "education"],
-            "portfolio": ["contact", "overview"]}
-LIMIT = {"case-study": 4, "prd": 6, "slides": 12, "resume": 2, "portfolio": 8}
+            "portfolio": ["contact", "overview"],
+            "one-pager": ["header", "answer", "numbers", "evidence", "actions", "unknowns"]}
+LIMIT = {"case-study": 4, "prd": 6, "slides": 12, "resume": 2, "portfolio": 8, "one-pager": 1}
 DECK = []    # what Chromium measured, for the PowerPoint file
 LAYOUT = []  # problems Chromium measured on the slides
 
@@ -167,6 +168,26 @@ def check_portfolio(body, warn):
     if len(items) > 6 and 'class="part-title"' not in body: warn.append(f"{len(items)} projects: group them, or keep the best six")
     return bad
 
+def check_one_pager(body, warn):
+    bad = []
+    t = re.search(r"<h1>(.*?)</h1>", body, re.S)
+    if not t or len(plain(t.group(1)).split()) < 4: bad.append("the title must state the conclusion as a sentence")
+    n = len(plain(re.sub(r"<(head|svg).*?</\1>", "", body, flags=re.S)).split())
+    if n > 380: bad.append(f"{n} words; a one-page report holds about 320")
+    elif n > 330 or n < 150: warn.append(f"{n} words, aim for 220 to 320")
+    sec = lambda k: (re.search(r'data-section="%s".*?</section>' % k, body, re.S) or [""])[0]
+    keys = re.split(r'<div class="key">', sec("numbers"))[1:]
+    if not 2 <= len(keys) <= 4: bad.append(f"numbers: {len(keys)} found, use two to four")
+    for k in keys:
+        name = plain((re.search(r"<b>(.*?)</b>", k, re.S) or ["", ""])[1])
+        if not re.search(r'class="status[^>]*>\s*\w', k) and not re.search(r'class="source">.*?(href=|xample data|ata contoh)', k, re.S): bad.append(f'number "{name}": no status and no linked source')
+    if len(re.findall("data-saka-spec", body)) > 1: bad.append("two charts; use one")
+    rows = re.findall(r"<tr>(\s*<td.*?)</tr>", sec("actions"), re.S)
+    if not rows: bad.append("actions: none found")
+    elif len(rows) > 3: warn.append(f"{len(rows)} actions: which three matter most?")
+    if any(not plain(c) for r in rows for c in re.findall(r"<td.*?</td>", r, re.S)): bad.append("an action has no owner or no way to see it is done")
+    return bad
+
 def check(raw, pdf, max_pages):
     bad, warn = [], []
     body = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
@@ -188,6 +209,7 @@ def check(raw, pdf, max_pages):
     bad += check_prd(body, warn) if kind and kind.group(1) == "prd" else []
     bad += check_resume(body, pdf, warn) if kind and kind.group(1) == "resume" else []
     bad += check_portfolio(body, warn) if kind and kind.group(1) == "portfolio" else []
+    bad += check_one_pager(body, warn) if kind and kind.group(1) == "one-pager" else []
     slides = bool(kind) and kind.group(1) == "slides"
     bad += check_slides(body, warn) if slides else []
     # paragraphs with a money amount or percentage but no link or source line in the same section
