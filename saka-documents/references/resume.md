@@ -36,7 +36,7 @@ There is no single ATS standard: each system reads files its own way, and none p
 | Real text and real fonts, under 2.5 MB | Scans and drawn letters can't be read |
 | Plain bullets. "From 5 to 15", not an arrow | Symbols may be dropped |
 
-The build reads the finished PDF back with two programs and fails if a word is lost, joined to another or out of order. It also saves that text (`...-as-software-reads-it.txt`): show it to the user if they worry.
+The build reads the finished PDF back with up to three programs and fails if a word is lost, joined to another or out of order. It also saves that text (`...-as-software-reads-it.txt`): show it to the user if they worry.
 
 Follow the file type in the job post. If it names none, use the PDF. If a form fills in the details wrongly, try the Word copy (`--docx`).
 
