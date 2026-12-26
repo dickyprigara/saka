@@ -44,7 +44,7 @@ It can't tell whether a fact is true. That is still your job.
 ## What it does for you
 
 - **Fits the page.** Bring long notes. Claude picks what the reader needs, and the build adjusts spacing and text size until a report fits one page and a resume fits two. Text never goes below 9pt. If it is still too long, the build says how many words to cut and Claude cuts them and tells you which.
-- **Writes a resume that hiring software (ATS) can read.** One column, standard headings, real text. The build reads the finished PDF back with two programs to check that no word is lost. You also get a Word copy, and a list of job post terms that your resume doesn't mention.
+- **Writes a resume that hiring software (ATS) can read.** One column, standard headings, real text. The build reads the finished PDF back with up to three programs to check that no word is lost or joined to another. You also get a Word copy, and a list of job post terms that your resume doesn't mention.
 
 There is no single ATS standard, so nobody can promise that a resume will pass every system.
 
@@ -61,7 +61,7 @@ To build a document without Claude, you need Python 3 with Playwright and Chromi
 python3 saka-documents/scripts/build.py examples/case-study.html --out case-study.pdf
 ```
 
-For slides, add `--pptx` to get an editable PowerPoint file as well (needs `python-pptx`). For a resume, `--docx` adds a Word copy (needs `python-docx`) and `--terms terms.txt` compares it with a job post. Resume checks work best with `pypdf` installed.
+For slides, add `--pptx` to get an editable PowerPoint file as well (needs `python-pptx`). For a resume, `--docx` adds a Word copy (needs `python-docx`) and `--terms terms.txt` compares it with a job post. Resume checks work best with `pypdf` and `pypdfium2` installed.
 
 ## The font
 
@@ -88,7 +88,7 @@ The case study, PRD and one-page report are about MarketLens, a prototype of min
 - Six document types: case study, PRD, slides, one-page report, resume and portfolio. Slides can be a PDF or an editable PowerPoint file.
 - Three chart types: bar, horizontal bar and line. No negative values yet.
 - English and Indonesian labels.
-- The resume has been checked with two PDF readers, not inside a real hiring system.
+- The resume has been checked with three PDF readers, not inside a real hiring system.
 - Tested on a few of my own documents so far.
 
 ## How it was made
